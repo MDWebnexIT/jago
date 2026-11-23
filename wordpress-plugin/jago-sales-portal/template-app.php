@@ -1696,7 +1696,7 @@
         <div class="card no-print" style="margin-bottom: 1.5rem;">
           <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
             <div class="card-title" style="color: var(--primary);">
-              <i class="ri-restaurant-line"></i> Daily Allowance (DA) Bill Management & Claim Hub
+              <i class="ri-restaurant-line"></i> Daily Allowance (DA) Bill Report & Claim Hub
             </div>
             <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
               <button class="btn btn-primary btn-sm" onclick="DAManager.openSpecialDutyModal()" title="Add special duty on Friday or holiday">
@@ -1714,21 +1714,96 @@
             </div>
           </div>
 
-          <!-- Month Selector Toolbar -->
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: rgba(0,0,0,0.12); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; border: 1px solid var(--border-color);">
-            <div style="display: flex; align-items: center; gap: 0.5rem;">
-              <label for="daMonthSelect" style="font-weight: 700; font-size: 0.9rem; margin-bottom: 0; color: var(--text-main);">
-                <i class="ri-calendar-2-line"></i> Billing Month:
-              </label>
-              <select id="daMonthSelect" class="form-select" style="min-width: 180px; font-weight: 600;"></select>
-              <button class="btn btn-secondary btn-sm" onclick="DAManager.changeMonth(-1)" title="Previous Month"><i class="ri-arrow-left-s-line"></i> Prev</button>
-              <button class="btn btn-secondary btn-sm" onclick="DAManager.changeMonth(1)" title="Next Month">Next <i class="ri-arrow-right-s-line"></i></button>
+          <!-- Filter & Mode Selection Toolbar -->
+          <div style="background: rgba(0,0,0,0.12); padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 0.75rem;">
+            
+            <!-- Top Row: Mode Switch, Date Controls & Rate Badge -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+              
+              <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <!-- Filter Mode Switcher -->
+                <div class="btn-group" style="display: flex; gap: 2px;">
+                  <button type="button" class="btn btn-sm btn-primary" id="daModeMonthBtn" onclick="DAManager.setFilterMode('month')" title="Filter by Month">
+                    <i class="ri-calendar-line"></i> Month View
+                  </button>
+                  <button type="button" class="btn btn-sm btn-secondary" id="daModeRangeBtn" onclick="DAManager.setFilterMode('range')" title="Filter by Custom Date Range">
+                    <i class="ri-calendar-2-line"></i> Date Range
+                  </button>
+                </div>
+
+                <!-- Month Selector (Shown in Month Mode) -->
+                <div id="daMonthControlGroup" style="display: flex; align-items: center; gap: 0.4rem;">
+                  <select id="daMonthSelect" class="form-select" style="min-width: 170px; font-weight: 600; padding: 0.3rem 0.6rem; height: 32px;"></select>
+                  <button class="btn btn-secondary btn-sm" onclick="DAManager.changeMonth(-1)" title="Previous Month" style="padding: 0.25rem 0.5rem;"><i class="ri-arrow-left-s-line"></i></button>
+                  <button class="btn btn-secondary btn-sm" onclick="DAManager.changeMonth(1)" title="Next Month" style="padding: 0.25rem 0.5rem;"><i class="ri-arrow-right-s-line"></i></button>
+                </div>
+
+                <!-- Date Range Inputs (Shown in Range Mode) -->
+                <div id="daRangeControlGroup" style="display: none; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                  <div style="display: flex; align-items: center; gap: 0.3rem;">
+                    <label style="font-size: 0.82rem; font-weight: 700; margin: 0; color: var(--text-muted);">From:</label>
+                    <input type="date" id="daStartDateInput" class="form-control" style="width: 135px; height: 32px; font-size: 0.85rem; padding: 0.2rem 0.4rem;">
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.3rem;">
+                    <label style="font-size: 0.82rem; font-weight: 700; margin: 0; color: var(--text-muted);">To:</label>
+                    <input type="date" id="daEndDateInput" class="form-control" style="width: 135px; height: 32px; font-size: 0.85rem; padding: 0.2rem 0.4rem;">
+                  </div>
+                  <div style="display: flex; gap: 0.3rem; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="DAManager.setQuickRange('thisMonth')" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">This Month</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="DAManager.setQuickRange('lastMonth')" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Last Month</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="DAManager.setQuickRange('last30Days')" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Last 30 Days</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="DAManager.setQuickRange('thisYear')" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Year to Date</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="DAManager.setQuickRange('all')" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">All Time</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DA Rate Badge -->
+              <div>
+                <span class="badge badge-primary" id="daMetricCurrentRateBadge" style="font-size: 0.85rem; padding: 0.4rem 0.75rem;">
+                  Active Rate: ৳120.00/Day
+                </span>
+              </div>
             </div>
-            <div>
-              <span class="badge badge-primary" id="daMetricCurrentRateBadge" style="font-size: 0.85rem; padding: 0.4rem 0.75rem;">
-                Active Rate: ৳120.00/Day
-              </span>
+
+            <!-- Bottom Row: Office Last Paid Date Auto-Calculation Trigger -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 0.6rem;">
+              <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                <span style="font-weight: 700; font-size: 0.88rem; color: #10b981; display: flex; align-items: center; gap: 0.35rem;">
+                  <i class="ri-calculator-fill" style="font-size: 1.1rem;"></i> Auto-Calculate Remaining:
+                </span>
+                <label for="daLastPaidDateInput" style="font-size: 0.82rem; font-weight: 600; margin: 0; color: var(--text-main);">
+                  Office Last Paid Date:
+                </label>
+                <input type="date" id="daLastPaidDateInput" class="form-control" style="width: 145px; height: 32px; font-weight: 700; padding: 0.2rem 0.5rem; font-size: 0.85rem; border-color: rgba(16, 185, 129, 0.4);" onchange="DAManager.handleLastPaidDateChange(this.value)" oninput="DAManager.handleLastPaidDateChange(this.value)" title="Choose the date office last paid your DA. The system will automatically calculate how much money remains due!">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="DAManager.clearLastPaidDate()" title="Clear Last Paid Date" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">
+                  <i class="ri-close-circle-line"></i> Clear
+                </button>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">
+                  (Select date to auto-calculate remaining receivable money)
+                </span>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="daStatusFilterSelect" style="font-size: 0.82rem; font-weight: 700; margin: 0; color: var(--text-muted);">
+                  Show:
+                </label>
+                <select id="daStatusFilterSelect" class="form-select" style="font-size: 0.82rem; padding: 0.2rem 0.5rem; height: 32px; min-width: 150px;">
+                  <option value="all">All Calendar Days</option>
+                  <option value="remaining">🔴 Remaining / Receivable Only (Due)</option>
+                  <option value="paid">🟢 Office Paid Days Only</option>
+                  <option value="working">💼 Working Days Only</option>
+                  <option value="off">🏖️ Weekly Off (Fridays) Only</option>
+                </select>
+                <input type="text" id="daSearchInput" class="form-control" placeholder="Search date or remark..." style="width: 170px; height: 32px; font-size: 0.82rem; padding: 0.2rem 0.5rem;">
+              </div>
             </div>
+
+          </div>
+
+          <!-- Dynamic Auto-Calculation Result Banner -->
+          <div id="daAutoCalcBanner" style="border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border: 1.5px solid; transition: all 0.3s ease;">
+            <!-- Dynamically populated by DAManager -->
           </div>
 
           <!-- DA Ticker Metric Cards -->
@@ -1740,7 +1815,7 @@
               <div class="metric-info">
                 <h3>Total DA Bill Claimed</h3>
                 <div class="value" id="daMetricTotalClaim" style="color: var(--primary);">৳ 0.00</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Full Monthly Allowance</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Earned in Selected Period</div>
               </div>
             </div>
 
@@ -1771,9 +1846,9 @@
                 <i class="ri-error-warning-line"></i>
               </div>
               <div class="metric-info">
-                <h3>Unpaid Due from Office</h3>
-                <div class="value" id="daMetricDueFromOffice" style="color: var(--danger);">৳ 0.00</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Pending Reimbursement</div>
+                <h3>Remaining to Receive</h3>
+                <div class="value" id="daMetricDueFromOffice" style="color: var(--danger); font-size: 1.35rem; font-weight: 900;">৳ 0.00</div>
+                <div id="daMetricDueSubtitle" style="font-size: 0.78rem; color: var(--danger); margin-top: 4px; font-weight: 700;">Pending Office Settlement</div>
               </div>
             </div>
           </div>
@@ -1782,14 +1857,14 @@
           <div style="background: rgba(2, 132, 199, 0.06); border: 1.5px solid var(--border-color); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
               <strong style="color: var(--primary); font-size: 0.95rem;">
-                <i class="ri-bank-card-line"></i> Office Reimbursement & Settlement Status
+                <i class="ri-bank-card-line"></i> Office Reimbursement & Settlement History
               </strong>
               <div style="display: flex; gap: 0.5rem;">
                 <button class="btn btn-success btn-sm" onclick="DAManager.openOfficePaymentModal()">
                   <i class="ri-add-line"></i> + Log Office Payment
                 </button>
-                <button class="btn btn-secondary btn-sm" onclick="DAManager.markFullMonthSettled()" title="Mark entire month due as paid by office">
-                  <i class="ri-checkbox-circle-line"></i> Mark Month Settled
+                <button class="btn btn-secondary btn-sm" onclick="DAManager.markFullMonthSettled()" title="Mark entire period due as paid by office">
+                  <i class="ri-checkbox-circle-line"></i> Mark Period Settled
                 </button>
               </div>
             </div>
@@ -1801,7 +1876,7 @@
           <!-- Master Days Table -->
           <div class="card-header" style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-bottom: 0.5rem;">
             <div class="card-title" style="font-size: 1rem;">
-              <i class="ri-table-line"></i> Daily Allowance Schedule by Calendar Date
+              <i class="ri-table-line"></i> Daily Allowance Statement & Attendance Log
             </div>
             <div style="font-size: 0.8rem; color: var(--text-muted);">
               💡 <em>Fridays are excluded by default. Use "+ Duty" button to claim special duty for any Friday or holiday.</em>
@@ -1812,18 +1887,23 @@
             <table class="data-table" style="font-size: 0.88rem;">
               <thead>
                 <tr>
-                  <th style="width: 15%;">Date</th>
-                  <th style="width: 12%;">Day</th>
-                  <th style="width: 25%;">Duty Category / Status</th>
-                  <th style="width: 12%; text-align: right;">Rate (৳)</th>
-                  <th style="width: 14%; text-align: right;">Allowance (৳)</th>
+                  <th style="width: 5%; text-align: center;">#</th>
+                  <th style="width: 14%;">Date</th>
+                  <th style="width: 10%;">Day</th>
+                  <th style="width: 15%;">Duty Category</th>
+                  <th style="width: 10%; text-align: right;">Rate (৳)</th>
+                  <th style="width: 11%; text-align: right;">Allowance (৳)</th>
+                  <th style="width: 16%; text-align: center;">Office Payment Status</th>
                   <th>Notes / Duty Reason</th>
-                  <th style="width: 12%; text-align: right;">Duty Action</th>
+                  <th style="width: 10%; text-align: right;">Duty Action</th>
                 </tr>
               </thead>
               <tbody id="daDaysTableBody">
                 <!-- Day-by-day rows -->
               </tbody>
+              <tfoot id="daDaysTableFoot">
+                <!-- Dynamic calculation summary footer -->
+              </tfoot>
             </table>
           </div>
 

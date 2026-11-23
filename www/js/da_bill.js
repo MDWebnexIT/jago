@@ -16,24 +16,76 @@ const DEFAULT_DA_CONFIG = {
 };
 
 const DAManager = {
-  activeMonth: null, // e.g. '2026-11'
+  filterMode: 'month', // 'month' | 'range'
+  activeMonth: null,   // e.g. '2026-11'
+  startDate: null,     // e.g. '2026-11-01'
+  endDate: null,       // e.g. '2026-11-30'
+  statusFilter: 'all', // 'all' | 'remaining' | 'paid' | 'working' | 'off'
+  searchTerm: '',
 
   init() {
+    const now = new Date();
+    const yr = now.getFullYear();
+    const mo = String(now.getMonth() + 1).padStart(2, '0');
+
     if (!this.activeMonth) {
-      const now = new Date();
-      const yr = now.getFullYear();
-      const mo = String(now.getMonth() + 1).padStart(2, '0');
       this.activeMonth = `${yr}-${mo}`;
     }
+    if (!this.startDate) {
+      this.startDate = `${yr}-${mo}-01`;
+    }
+    if (!this.endDate) {
+      const lastDay = new Date(yr, now.getMonth() + 1, 0).getDate();
+      this.endDate = `${yr}-${mo}-${String(lastDay).padStart(2, '0')}`;
+    }
+
     this.bindEvents();
   },
 
   bindEvents() {
+    if (typeof document === 'undefined') return;
+
     const monthSelect = document.getElementById('daMonthSelect');
     if (monthSelect) {
       monthSelect.addEventListener('change', (e) => {
         this.activeMonth = e.target.value;
+        const [y, m] = this.activeMonth.split('-').map(Number);
+        const lastDay = new Date(y, m, 0).getDate();
+        this.startDate = `${this.activeMonth}-01`;
+        this.endDate = `${this.activeMonth}-${String(lastDay).padStart(2, '0')}`;
         this.renderDABillTab();
+      });
+    }
+
+    const startInput = document.getElementById('daStartDateInput');
+    if (startInput) {
+      startInput.addEventListener('change', (e) => {
+        this.startDate = e.target.value;
+        this.renderDABillTab();
+      });
+    }
+
+    const endInput = document.getElementById('daEndDateInput');
+    if (endInput) {
+      endInput.addEventListener('change', (e) => {
+        this.endDate = e.target.value;
+        this.renderDABillTab();
+      });
+    }
+
+    const searchInput = document.getElementById('daSearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.searchTerm = e.target.value.toLowerCase().trim();
+        this.renderTableOnly();
+      });
+    }
+
+    const statusFilterSelect = document.getElementById('daStatusFilterSelect');
+    if (statusFilterSelect) {
+      statusFilterSelect.addEventListener('change', (e) => {
+        this.statusFilter = e.target.value;
+        this.renderTableOnly();
       });
     }
   },
@@ -111,16 +163,102 @@ const DAManager = {
 
     if (!existing) {
       if (isFriday) {
-        // Friday default was off -> toggle to special duty
         this.setDutyOverride(dateStr, 'duty', null, 'Special Friday Duty');
       } else {
-        // Weekday default was duty -> toggle to leave/off
         this.setDutyOverride(dateStr, 'off', 0, 'Leave / Holiday');
       }
     } else {
-      // If already overridden, restore to standard
       this.setDutyOverride(dateStr, 'standard');
     }
+  },
+
+  // Office Last Paid Date (User's Auto-Calculation anchor)
+  getLastPaidDate() {
+    return Storage.get(STORAGE_KEYS.DA_LAST_PAID_DATE, '') || '';
+  },
+
+  setLastPaidDate(dateVal) {
+    const cleanDate = dateVal ? dateVal.trim() : '';
+    Storage.set(STORAGE_KEYS.DA_LAST_PAID_DATE, cleanDate);
+    Storage.autoSaveLifetimeBackup();
+    Storage.pushToPhpServer();
+    this.renderDABillTab();
+  },
+
+  handleLastPaidDateChange(val) {
+    this.setLastPaidDate(val);
+  },
+
+  clearLastPaidDate() {
+    this.setLastPaidDate('');
+  },
+
+  // Filter Mode Management
+  setFilterMode(mode) {
+    this.filterMode = mode;
+    if (mode === 'month') {
+      if (!this.activeMonth) {
+        const now = new Date();
+        this.activeMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+      const [y, m] = this.activeMonth.split('-').map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      this.startDate = `${this.activeMonth}-01`;
+      this.endDate = `${this.activeMonth}-${String(lastDay).padStart(2, '0')}`;
+    }
+    this.renderDABillTab();
+  },
+
+  setQuickRange(type) {
+    const now = new Date();
+    const yr = now.getFullYear();
+    const mo = now.getMonth();
+    const todayStr = now.toISOString().split('T')[0];
+
+    switch (type) {
+      case 'thisMonth': {
+        const firstDay = `${yr}-${String(mo + 1).padStart(2, '0')}-01`;
+        const lastDayNum = new Date(yr, mo + 1, 0).getDate();
+        const lastDay = `${yr}-${String(mo + 1).padStart(2, '0')}-${String(lastDayNum).padStart(2, '0')}`;
+        this.startDate = firstDay;
+        this.endDate = lastDay;
+        this.activeMonth = `${yr}-${String(mo + 1).padStart(2, '0')}`;
+        this.filterMode = 'month';
+        break;
+      }
+      case 'lastMonth': {
+        const prevMonthDate = new Date(yr, mo - 1, 1);
+        const pYr = prevMonthDate.getFullYear();
+        const pMo = prevMonthDate.getMonth() + 1;
+        const lastDayNum = new Date(pYr, pMo, 0).getDate();
+        this.startDate = `${pYr}-${String(pMo).padStart(2, '0')}-01`;
+        this.endDate = `${pYr}-${String(pMo).padStart(2, '0')}-${String(lastDayNum).padStart(2, '0')}`;
+        this.activeMonth = `${pYr}-${String(pMo).padStart(2, '0')}`;
+        this.filterMode = 'month';
+        break;
+      }
+      case 'last30Days': {
+        const past30 = new Date(now.getTime() - 29 * 24 * 60 * 60 * 1000);
+        this.startDate = past30.toISOString().split('T')[0];
+        this.endDate = todayStr;
+        this.filterMode = 'range';
+        break;
+      }
+      case 'thisYear': {
+        this.startDate = `${yr}-01-01`;
+        this.endDate = todayStr;
+        this.filterMode = 'range';
+        break;
+      }
+      case 'all': {
+        this.startDate = '2026-01-01';
+        this.endDate = todayStr;
+        this.filterMode = 'range';
+        break;
+      }
+    }
+
+    this.renderDABillTab();
   },
 
   getDAPayments() {
@@ -144,7 +282,14 @@ const DAManager = {
     Storage.autoSaveLifetimeBackup();
     Storage.pushToPhpServer();
 
-    this.renderDABillTab();
+    // Auto-update last paid date to paymentDate if newer
+    const currentLastPaid = this.getLastPaidDate();
+    if (!currentLastPaid || newPayment.paymentDate >= currentLastPaid) {
+      this.setLastPaidDate(newPayment.paymentDate);
+    } else {
+      this.renderDABillTab();
+    }
+
     return newPayment;
   },
 
@@ -159,37 +304,63 @@ const DAManager = {
     this.renderDABillTab();
   },
 
-  // Compute month schedule & allowance figures
-  getMonthSchedule(monthStr = null) {
-    const targetMonth = monthStr || this.activeMonth || '2026-11';
-    const [yearStr, monthNumStr] = targetMonth.split('-');
-    const year = parseInt(yearStr, 10);
-    const month = parseInt(monthNumStr, 10);
+  // Core Schedule & Calculation Engine
+  getSchedule() {
+    let startStr = this.startDate;
+    let endStr = this.endDate;
+
+    if (this.filterMode === 'month') {
+      const targetMonth = this.activeMonth || '2026-11';
+      const [yearStr, monthNumStr] = targetMonth.split('-');
+      const year = parseInt(yearStr, 10);
+      const month = parseInt(monthNumStr, 10);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      startStr = `${targetMonth}-01`;
+      endStr = `${targetMonth}-${String(daysInMonth).padStart(2, '0')}`;
+    }
+
+    if (!startStr) startStr = '2026-11-01';
+    if (!endStr) endStr = '2026-11-30';
+    if (startStr > endStr) {
+      const temp = startStr;
+      startStr = endStr;
+      endStr = temp;
+    }
 
     const daConfig = this.getDAConfig();
     const standardRate = daConfig.currentRate || 120;
     const overrides = this.getDutyOverrides();
-    const payments = this.getDAPayments().filter(p => p.month === targetMonth);
+    const lastPaidDate = this.getLastPaidDate();
 
-    // Get Daybook & Conveyance entries for cross-reference hints
-    const daybookEntries = DayBookManager.getDaybookEntries();
+    // Cross-reference data
+    const daybookEntries = typeof DayBookManager !== 'undefined' ? DayBookManager.getDaybookEntries() : [];
     const conveyanceLogs = typeof ConveyanceManager !== 'undefined' ? ConveyanceManager.getConveyanceLogs() : [];
 
-    const daysInMonth = new Date(year, month, 0).getDate();
     const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const daysList = [];
 
+    let totalDaysCount = 0;
     let workingDaysCount = 0;
     let fridayCount = 0;
     let specialDutyCount = 0;
     let leaveCount = 0;
     let totalBillAmount = 0;
 
-    for (let day = 1; day <= daysInMonth; day++) {
-      const dayPadded = String(day).padStart(2, '0');
-      const dateStr = `${year}-${String(month).padStart(2, '0')}-${dayPadded}`;
-      const dObj = new Date(year, month - 1, day, 12, 0, 0);
-      const dayOfWeek = dObj.getDay();
+    let paidDaysCount = 0;
+    let paidAmount = 0;
+    let remainingDaysCount = 0;
+    let remainingAmount = 0;
+
+    const cur = new Date(startStr + 'T12:00:00');
+    const end = new Date(endStr + 'T12:00:00');
+
+    while (cur <= end) {
+      totalDaysCount++;
+      const y = cur.getFullYear();
+      const m = String(cur.getMonth() + 1).padStart(2, '0');
+      const d = String(cur.getDate()).padStart(2, '0');
+      const dateStr = `${y}-${m}-${d}`;
+      const dayOfWeek = cur.getDay();
       const isFriday = dayOfWeek === 5;
       const dayName = dayNames[dayOfWeek];
 
@@ -198,7 +369,7 @@ const DAManager = {
       let isWorkingDay = false;
       let isSpecialDuty = false;
       let isLeave = false;
-      let rate = 0;
+      let rate = standardRate;
       let remark = '';
 
       if (override) {
@@ -225,69 +396,86 @@ const DAManager = {
         }
       }
 
-      // Check if actual activity was logged in Daybook or Conveyance
       const hasDaybook = daybookEntries.some(e => e.date === dateStr);
       const hasConveyance = conveyanceLogs.some(c => c.date === dateStr);
-
       const dayAmount = isWorkingDay ? rate : 0;
-      totalBillAmount += dayAmount;
 
+      totalBillAmount += dayAmount;
       if (isFriday && !isSpecialDuty) fridayCount++;
       if (isSpecialDuty) specialDutyCount++;
       if (isLeave) leaveCount++;
       if (isWorkingDay) workingDaysCount++;
 
+      // Payment Status based on Last Paid Date
+      let isPaid = false;
+      let isRemaining = false;
+
+      if (isWorkingDay) {
+        if (lastPaidDate && dateStr <= lastPaidDate) {
+          isPaid = true;
+          paidDaysCount++;
+          paidAmount += dayAmount;
+        } else {
+          isRemaining = true;
+          remainingDaysCount++;
+          remainingAmount += dayAmount;
+        }
+      }
+
       daysList.push({
         date: dateStr,
-        dayNum: day,
+        dayNum: parseInt(d, 10),
         dayName,
         dayOfWeek,
         isFriday,
         isWorkingDay,
         isSpecialDuty,
         isLeave,
+        isPaid,
+        isRemaining,
         hasActivity: (hasDaybook || hasConveyance),
         rate,
         amount: dayAmount,
         remark,
         isOverridden: !!override
       });
+
+      cur.setDate(cur.getDate() + 1);
     }
 
-    // Calculate office reimbursement metrics
-    let officePaidAmount = 0;
-    let lastPaidDate = null;
-
-    payments.forEach(p => {
-      officePaidAmount += (parseFloat(p.amount) || 0);
-      if (!lastPaidDate || p.paymentDate > lastPaidDate) {
-        lastPaidDate = p.paymentDate;
-      }
+    // Office monetary payments in date range
+    const allPayments = this.getDAPayments();
+    const paymentsInRange = allPayments.filter(p => {
+      if (p.paymentDate >= startStr && p.paymentDate <= endStr) return true;
+      if (this.filterMode === 'month' && p.month === this.activeMonth) return true;
+      return false;
     });
 
-    const dueFromOffice = Math.max(0, totalBillAmount - officePaidAmount);
-    let settlementStatus = 'unpaid';
-    if (dueFromOffice <= 0.01 && totalBillAmount > 0) {
-      settlementStatus = 'paid';
-    } else if (officePaidAmount > 0) {
-      settlementStatus = 'partial';
-    }
+    let officeLoggedPaymentTotal = 0;
+    paymentsInRange.forEach(p => {
+      officeLoggedPaymentTotal += (parseFloat(p.amount) || 0);
+    });
 
     return {
-      month: targetMonth,
-      monthName: new Date(year, month - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }),
+      filterMode: this.filterMode,
+      startDate: startStr,
+      endDate: endStr,
+      activeMonth: this.activeMonth,
+      periodLabel: `${formatDate(startStr)} to ${formatDate(endStr)}`,
       standardRate,
-      totalDays: daysInMonth,
+      lastPaidDate,
+      totalDays: totalDaysCount,
       workingDaysCount,
       fridayCount,
       specialDutyCount,
       leaveCount,
       totalBillAmount,
-      officePaidAmount,
-      lastPaidDate,
-      dueFromOffice,
-      settlementStatus,
-      payments,
+      paidDaysCount,
+      paidAmount,
+      remainingDaysCount,
+      remainingAmount,
+      officeLoggedPaymentTotal,
+      paymentsInRange,
       daysList
     };
   },
@@ -299,8 +487,7 @@ const DAManager = {
 
     const months = [];
     const now = new Date();
-    // Generate 12 months (past 6 months + current + next 5 months)
-    for (let i = -6; i <= 3; i++) {
+    for (let i = -8; i <= 4; i++) {
       const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
       const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const label = d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
@@ -315,10 +502,17 @@ const DAManager = {
   },
 
   changeMonth(delta) {
-    if (!this.activeMonth) this.activeMonth = '2026-11';
+    if (!this.activeMonth) {
+      const now = new Date();
+      this.activeMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
     const [y, m] = this.activeMonth.split('-').map(Number);
     const d = new Date(y, m - 1 + delta, 1);
     this.activeMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    this.startDate = `${this.activeMonth}-01`;
+    this.endDate = `${this.activeMonth}-${String(lastDay).padStart(2, '0')}`;
+    this.filterMode = 'month';
     this.populateMonthDropdown();
     this.renderDABillTab();
   },
@@ -329,9 +523,115 @@ const DAManager = {
     if (!container) return;
 
     this.populateMonthDropdown();
-    const sched = this.getMonthSchedule(this.activeMonth);
+    const sched = this.getSchedule();
 
-    // Update Tickers
+    // Toggle Month vs Range toolbars
+    const monthControlGroup = document.getElementById('daMonthControlGroup');
+    const rangeControlGroup = document.getElementById('daRangeControlGroup');
+    const modeMonthBtn = document.getElementById('daModeMonthBtn');
+    const modeRangeBtn = document.getElementById('daModeRangeBtn');
+
+    if (monthControlGroup && rangeControlGroup) {
+      if (sched.filterMode === 'month') {
+        monthControlGroup.style.display = 'flex';
+        rangeControlGroup.style.display = 'none';
+        if (modeMonthBtn) {
+          modeMonthBtn.classList.add('btn-primary');
+          modeMonthBtn.classList.remove('btn-secondary');
+        }
+        if (modeRangeBtn) {
+          modeRangeBtn.classList.add('btn-secondary');
+          modeRangeBtn.classList.remove('btn-primary');
+        }
+      } else {
+        monthControlGroup.style.display = 'none';
+        rangeControlGroup.style.display = 'flex';
+        if (modeRangeBtn) {
+          modeRangeBtn.classList.add('btn-primary');
+          modeRangeBtn.classList.remove('btn-secondary');
+        }
+        if (modeMonthBtn) {
+          modeMonthBtn.classList.add('btn-secondary');
+          modeMonthBtn.classList.remove('btn-primary');
+        }
+      }
+    }
+
+    // Set input values
+    const startInput = document.getElementById('daStartDateInput');
+    const endInput = document.getElementById('daEndDateInput');
+    const lastPaidInput = document.getElementById('daLastPaidDateInput');
+
+    if (startInput) startInput.value = sched.startDate;
+    if (endInput) endInput.value = sched.endDate;
+    if (lastPaidInput) lastPaidInput.value = sched.lastPaidDate || '';
+
+    // Render Auto-Calculation Banner
+    const autoCalcBanner = document.getElementById('daAutoCalcBanner');
+    if (autoCalcBanner) {
+      if (sched.lastPaidDate) {
+        autoCalcBanner.style.background = 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(225, 29, 72, 0.12) 100%)';
+        autoCalcBanner.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+        autoCalcBanner.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="background: rgba(16, 185, 129, 0.2); color: #10b981; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+              <i class="ri-calculator-line"></i>
+            </div>
+            <div>
+              <div style="font-weight: 800; font-size: 0.98rem; color: var(--text-main);">
+                Office Paid Up To: <span style="color: #10b981;">${formatDate(sched.lastPaidDate)}</span>
+                <span style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-left: 0.4rem;">(${sched.paidDaysCount} Days Paid = ${formatBDT(sched.paidAmount)})</span>
+              </div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">
+                📅 Filter Range: <strong>${sched.periodLabel}</strong> (${sched.workingDaysCount} Total Duty Days)
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 1.25rem;">
+            <div style="text-align: right;">
+              <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #f43f5e; font-weight: 800;">
+                <i class="ri-error-warning-fill"></i> Remaining Money to Receive
+              </div>
+              <div style="font-size: 1.45rem; font-weight: 900; color: #f43f5e; line-height: 1.1;">
+                ${formatBDT(sched.remainingAmount)}
+              </div>
+              <div style="font-size: 0.8rem; font-weight: 700; color: var(--warning);">
+                ${sched.remainingDaysCount} Days Unpaid (After ${formatDate(sched.lastPaidDate)})
+              </div>
+            </div>
+            <button class="btn btn-sm btn-secondary" onclick="DAManager.clearLastPaidDate()" style="font-size: 0.75rem;" title="Reset last paid date calculation">
+              <i class="ri-restart-line"></i> Reset
+            </button>
+          </div>
+        `;
+      } else {
+        autoCalcBanner.style.background = 'rgba(2, 132, 199, 0.08)';
+        autoCalcBanner.style.borderColor = 'rgba(2, 132, 199, 0.3)';
+        autoCalcBanner.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="background: rgba(2, 132, 199, 0.2); color: var(--primary); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+              <i class="ri-information-line"></i>
+            </div>
+            <div>
+              <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main);">
+                Set "Office Last Paid Date" Above for Instant Auto-Calculation
+              </div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">
+                Enter the date office last reimbursed your DA bill. The system will automatically calculate how much money remains due to receive!
+              </div>
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Total Claimable</div>
+            <div style="font-size: 1.35rem; font-weight: 800; color: var(--primary);">${formatBDT(sched.totalBillAmount)}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">${sched.workingDaysCount} Working Days</div>
+          </div>
+        `;
+      }
+    }
+
+    // Update Ticker Metrics
     const totalClaimElem = document.getElementById('daMetricTotalClaim');
     const workingDaysElem = document.getElementById('daMetricWorkingDays');
     const officePaidElem = document.getElementById('daMetricOfficePaid');
@@ -341,109 +641,50 @@ const DAManager = {
 
     if (totalClaimElem) totalClaimElem.innerText = formatBDT(sched.totalBillAmount);
     if (workingDaysElem) workingDaysElem.innerText = `${sched.workingDaysCount} Working Days`;
-    if (officePaidElem) officePaidElem.innerText = formatBDT(sched.officePaidAmount);
+
+    if (officePaidElem) {
+      const displayPaid = sched.lastPaidDate ? sched.paidAmount : sched.officeLoggedPaymentTotal;
+      officePaidElem.innerText = formatBDT(displayPaid);
+    }
+
     if (lastPaidDateElem) {
-      lastPaidDateElem.innerText = sched.lastPaidDate ? `Last Paid: ${formatDate(sched.lastPaidDate)}` : 'No payment recorded yet';
+      if (sched.lastPaidDate) {
+        lastPaidDateElem.innerText = `Paid up to: ${formatDate(sched.lastPaidDate)} (${sched.paidDaysCount} Days)`;
+        lastPaidDateElem.style.color = '#10b981';
+      } else {
+        lastPaidDateElem.innerText = 'No paid date set yet';
+        lastPaidDateElem.style.color = 'var(--text-muted)';
+      }
     }
+
     if (dueFromOfficeElem) {
-      dueFromOfficeElem.innerText = formatBDT(sched.dueFromOffice);
-      dueFromOfficeElem.style.color = sched.dueFromOffice > 0 ? 'var(--danger)' : 'var(--success)';
+      const displayDue = sched.lastPaidDate ? sched.remainingAmount : sched.totalBillAmount;
+      dueFromOfficeElem.innerText = formatBDT(displayDue);
+      dueFromOfficeElem.style.color = displayDue > 0 ? '#f43f5e' : '#10b981';
+
+      const dueSubtitle = document.getElementById('daMetricDueSubtitle');
+      if (dueSubtitle) {
+        dueSubtitle.innerText = sched.lastPaidDate 
+          ? `${sched.remainingDaysCount} Days Remaining to Receive` 
+          : 'Pending Office Settlement';
+      }
     }
+
     if (rateBadgeElem) rateBadgeElem.innerText = `Active Rate: ৳${sched.standardRate}/Day`;
 
-    // Render Table Body
-    const tbody = document.getElementById('daDaysTableBody');
-    if (tbody) {
-      tbody.innerHTML = sched.daysList.map(d => {
-        let statusBadge = '';
-        let rowBg = '';
+    this.renderTableOnly();
 
-        if (d.isSpecialDuty) {
-          statusBadge = '<span class="badge" style="background: #0284c7; color: white;"><i class="ri-flashlight-line"></i> Special Duty (Claimed)</span>';
-          rowBg = 'background: rgba(2, 132, 199, 0.08);';
-        } else if (d.isLeave) {
-          statusBadge = '<span class="badge" style="background: #f59e0b; color: white;"><i class="ri-pause-circle-line"></i> Leave / Holiday (Excluded)</span>';
-          rowBg = 'background: rgba(245, 158, 11, 0.06);';
-        } else if (d.isFriday) {
-          statusBadge = '<span class="badge" style="background: rgba(255,255,255,0.1); color: var(--text-muted);"><i class="ri-sun-line"></i> Friday (Weekly Off)</span>';
-          rowBg = 'background: rgba(0,0,0,0.1); opacity: 0.85;';
-        } else {
-          statusBadge = '<span class="badge badge-success"><i class="ri-check-line"></i> Standard Working Day</span>';
-        }
-
-        const activityHint = d.hasActivity 
-          ? `<span title="Activity logged in Daybook or Conveyance for this date" style="font-size: 0.72rem; color: var(--primary); font-weight: 600; margin-left: 0.4rem;"><i class="ri-footprint-line"></i> Active</span>` 
-          : '';
-
-        let actionBtn = '';
-        if (d.isFriday && !d.isSpecialDuty) {
-          actionBtn = `
-            <button class="btn btn-primary btn-sm" onclick="DAManager.toggleDayDuty('${d.date}')" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="Mark this Friday as a Special Duty working day to claim DA allowance">
-              <i class="ri-add-line"></i> + Duty (Claim ৳${sched.standardRate})
-            </button>
-          `;
-        } else if (d.isSpecialDuty) {
-          actionBtn = `
-            <button class="btn btn-secondary btn-sm" onclick="DAManager.toggleDayDuty('${d.date}')" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="Reset back to standard Weekly Off">
-              <i class="ri-restart-line"></i> Reset Off
-            </button>
-          `;
-        } else if (d.isLeave) {
-          actionBtn = `
-            <button class="btn btn-success btn-sm" onclick="DAManager.toggleDayDuty('${d.date}')" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="Restore to Working Day">
-              <i class="ri-check-line"></i> Restore Duty
-            </button>
-          `;
-        } else {
-          actionBtn = `
-            <button class="btn btn-secondary btn-sm" onclick="DAManager.toggleDayDuty('${d.date}')" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="Mark this day as Leave or Off to exclude from DA">
-              <i class="ri-close-line"></i> Mark Off
-            </button>
-          `;
-        }
-
-        return `
-          <tr style="${rowBg}">
-            <td>
-              <strong style="color: var(--text-main); font-size: 0.95rem;">${formatDate(d.date)}</strong>
-              ${activityHint}
-            </td>
-            <td>
-              <span style="font-weight: 600; color: ${d.isFriday ? 'var(--warning)' : 'var(--text-muted)'};">
-                ${d.dayName}
-              </span>
-            </td>
-            <td>${statusBadge}</td>
-            <td style="text-align: right; font-weight: 600; color: var(--text-muted);">
-              ${d.isWorkingDay ? formatBDT(d.rate) : '৳0.00'}
-            </td>
-            <td style="text-align: right; font-weight: 800; color: ${d.amount > 0 ? 'var(--success)' : 'var(--text-muted)'}; font-size: 1rem;">
-              ${formatBDT(d.amount)}
-            </td>
-            <td>
-              <span style="font-size: 0.82rem; color: var(--text-muted); font-style: italic;">
-                ${d.remark}
-              </span>
-            </td>
-            <td style="text-align: right; white-space: nowrap;">
-              ${actionBtn}
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // Render Office Payments List inside the Settlement card
+    // Render Office Payments List
     const paymentsListElem = document.getElementById('daOfficePaymentsContainer');
     if (paymentsListElem) {
-      if (sched.payments.length === 0) {
+      if (sched.paymentsInRange.length === 0) {
         paymentsListElem.innerHTML = `
           <div style="font-size: 0.82rem; color: var(--text-muted); font-style: italic; padding: 0.5rem 0;">
-            No office reimbursement payments recorded for ${sched.monthName} yet.
+            No office reimbursement vouchers recorded for this period yet.
           </div>
         `;
       } else {
-        paymentsListElem.innerHTML = sched.payments.map(p => `
+        paymentsListElem.innerHTML = sched.paymentsInRange.map(p => `
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; border-bottom: 1px dashed rgba(255,255,255,0.08); font-size: 0.84rem;">
             <div>
               <span style="font-weight: 700; color: var(--success); margin-right: 0.4rem;">+${formatBDT(p.amount)}</span>
@@ -476,6 +717,171 @@ const DAManager = {
     }
   },
 
+  renderTableOnly() {
+    if (typeof document === 'undefined') return;
+    const tbody = document.getElementById('daDaysTableBody');
+    if (!tbody) return;
+
+    const sched = this.getSchedule();
+    const filter = this.statusFilter || 'all';
+    const query = this.searchTerm || '';
+
+    let filtered = sched.daysList.filter(d => {
+      // Status filter
+      if (filter === 'remaining' && (!d.isWorkingDay || !d.isRemaining)) return false;
+      if (filter === 'paid' && (!d.isWorkingDay || !d.isPaid)) return false;
+      if (filter === 'working' && !d.isWorkingDay) return false;
+      if (filter === 'off' && d.isWorkingDay) return false;
+
+      // Search filter
+      if (query) {
+        const matchesDate = d.date.includes(query) || formatDate(d.date).toLowerCase().includes(query);
+        const matchesDay = d.dayName.toLowerCase().includes(query);
+        const matchesRemark = (d.remark || '').toLowerCase().includes(query);
+        if (!matchesDate && !matchesDay && !matchesRemark) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+            <i class="ri-search-line" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem;"></i>
+            No records match the current filter or date range.
+          </td>
+        </tr>
+      `;
+      this.updateTableFooter(0, 0, 0, 0);
+      return;
+    }
+
+    let fTotalClaim = 0;
+    let fPaidClaim = 0;
+    let fRemainingClaim = 0;
+    let fWorkingCount = 0;
+
+    tbody.innerHTML = filtered.map((d, index) => {
+      if (d.isWorkingDay) {
+        fWorkingCount++;
+        fTotalClaim += d.amount;
+        if (d.isPaid) fPaidClaim += d.amount;
+        if (d.isRemaining) fRemainingClaim += d.amount;
+      }
+
+      let dutyBadge = '';
+      let rowBg = '';
+
+      if (d.isSpecialDuty) {
+        dutyBadge = '<span class="badge" style="background: #0284c7; color: white;"><i class="ri-flashlight-line"></i> Special Duty</span>';
+        rowBg = 'background: rgba(2, 132, 199, 0.08);';
+      } else if (d.isLeave) {
+        dutyBadge = '<span class="badge" style="background: #f59e0b; color: white;"><i class="ri-pause-circle-line"></i> Leave / Off</span>';
+        rowBg = 'background: rgba(245, 158, 11, 0.06);';
+      } else if (d.isFriday) {
+        dutyBadge = '<span class="badge" style="background: rgba(255,255,255,0.08); color: var(--text-muted);"><i class="ri-sun-line"></i> Friday Off</span>';
+        rowBg = 'background: rgba(0,0,0,0.1); opacity: 0.85;';
+      } else {
+        dutyBadge = '<span class="badge badge-success"><i class="ri-check-line"></i> Standard Working</span>';
+      }
+
+      // Payment Status Badge
+      let paymentBadge = '';
+      if (!d.isWorkingDay) {
+        paymentBadge = '<span style="font-size: 0.75rem; color: var(--text-muted);">-</span>';
+      } else if (d.isPaid) {
+        paymentBadge = '<span class="badge" style="background: rgba(16, 185, 129, 0.18); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35);"><i class="ri-checkbox-circle-fill"></i> Office Paid</span>';
+      } else {
+        paymentBadge = '<span class="badge" style="background: rgba(225, 29, 72, 0.18); color: #f43f5e; border: 1px solid rgba(225, 29, 72, 0.35); font-weight: 700;"><i class="ri-time-fill"></i> Remaining to Receive</span>';
+      }
+
+      const activityHint = d.hasActivity 
+        ? `<span title="Activity found in Daybook or Conveyance" style="font-size: 0.72rem; color: var(--primary); font-weight: 600; margin-left: 0.35rem;"><i class="ri-footprint-line"></i> Active</span>` 
+        : '';
+
+      let actionBtn = '';
+      if (d.isFriday && !d.isSpecialDuty) {
+        actionBtn = `
+          <button class="btn btn-primary btn-sm" onclick="DAManager.toggleDayDuty('${d.date}')" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="Mark Friday as a Special Duty working day to claim DA allowance">
+            <i class="ri-add-line"></i> + Duty (৳${sched.standardRate})
+          </button>
+        `;
+      } else if (d.isSpecialDuty) {
+        actionBtn = `
+          <button class="btn btn-secondary btn-sm" onclick="DAManager.toggleDayDuty('${d.date}')" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="Reset back to standard Weekly Off">
+            <i class="ri-restart-line"></i> Reset Off
+          </button>
+        `;
+      } else if (d.isLeave) {
+        actionBtn = `
+          <button class="btn btn-success btn-sm" onclick="DAManager.toggleDayDuty('${d.date}')" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="Restore to Working Day">
+            <i class="ri-check-line"></i> Restore Duty
+          </button>
+        `;
+      } else {
+        actionBtn = `
+          <button class="btn btn-secondary btn-sm" onclick="DAManager.toggleDayDuty('${d.date}')" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="Mark as Leave or Off day">
+            <i class="ri-close-line"></i> Mark Off
+          </button>
+        `;
+      }
+
+      return `
+        <tr style="${rowBg}">
+          <td style="text-align: center; color: var(--text-muted); font-size: 0.8rem;">${index + 1}</td>
+          <td>
+            <strong style="color: var(--text-main); font-size: 0.92rem;">${formatDate(d.date)}</strong>
+            ${activityHint}
+          </td>
+          <td>
+            <span style="font-weight: 600; color: ${d.isFriday ? 'var(--warning)' : 'var(--text-muted)'};">
+              ${d.dayName}
+            </span>
+          </td>
+          <td>${dutyBadge}</td>
+          <td style="text-align: right; font-weight: 600; color: var(--text-muted);">
+            ${d.isWorkingDay ? formatBDT(d.rate) : '৳0.00'}
+          </td>
+          <td style="text-align: right; font-weight: 800; color: ${d.amount > 0 ? 'var(--success)' : 'var(--text-muted)'}; font-size: 0.98rem;">
+            ${formatBDT(d.amount)}
+          </td>
+          <td style="text-align: center;">${paymentBadge}</td>
+          <td>
+            <span style="font-size: 0.82rem; color: var(--text-muted); font-style: italic;">
+              ${d.remark}
+            </span>
+          </td>
+          <td style="text-align: right; white-space: nowrap;">
+            ${actionBtn}
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    this.updateTableFooter(fWorkingCount, fTotalClaim, fPaidClaim, fRemainingClaim);
+  },
+
+  updateTableFooter(workingCount, totalClaim, paidClaim, remainingClaim) {
+    const tfoot = document.getElementById('daDaysTableFoot');
+    if (!tfoot) return;
+    tfoot.innerHTML = `
+      <tr style="background: rgba(0,0,0,0.2); font-weight: 800; border-top: 2px solid var(--border-color);">
+        <td colspan="4" style="text-align: left; padding: 0.75rem 1rem;">
+          Total Filtered: <span style="color: var(--primary);">${workingCount} Working Days</span>
+        </td>
+        <td style="text-align: right; color: var(--text-muted);">Total:</td>
+        <td style="text-align: right; color: var(--success); font-size: 1.05rem;">${formatBDT(totalClaim)}</td>
+        <td style="text-align: center;">
+          <span style="color: #10b981; font-size: 0.8rem;">Paid: ${formatBDT(paidClaim)}</span><br>
+          <span style="color: #f43f5e; font-size: 0.85rem; font-weight: 900;">Due: ${formatBDT(remainingClaim)}</span>
+        </td>
+        <td colspan="2" style="text-align: right; color: #f43f5e;">
+          Remaining to Receive: <strong>${formatBDT(remainingClaim)}</strong>
+        </td>
+      </tr>
+    `;
+  },
+
   // Modal: Change DA Rate
   openChangeRateModal() {
     const cfg = this.getDAConfig();
@@ -506,16 +912,18 @@ const DAManager = {
 
   // Modal: Record Office Payment
   openOfficePaymentModal() {
-    const sched = this.getMonthSchedule(this.activeMonth);
+    const sched = this.getSchedule();
     const monthInput = document.getElementById('daPayModalMonth');
     const amountInput = document.getElementById('daPayModalAmount');
     const dateInput = document.getElementById('daPayModalDate');
     const remarkInput = document.getElementById('daPayModalRemark');
 
-    if (monthInput) monthInput.value = this.activeMonth;
-    if (amountInput) amountInput.value = sched.dueFromOffice > 0 ? sched.dueFromOffice.toFixed(2) : sched.totalBillAmount.toFixed(2);
+    const suggestedAmount = sched.lastPaidDate ? sched.remainingAmount : sched.totalBillAmount;
+
+    if (monthInput) monthInput.value = sched.filterMode === 'month' ? sched.activeMonth : `${sched.startDate} to ${sched.endDate}`;
+    if (amountInput) amountInput.value = suggestedAmount > 0 ? suggestedAmount.toFixed(2) : '0.00';
     if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
-    if (remarkInput) remarkInput.value = `DA Reimbursement for ${sched.monthName}`;
+    if (remarkInput) remarkInput.value = `DA Reimbursement for ${sched.periodLabel}`;
 
     openModal('daOfficePaymentModal');
   },
@@ -535,25 +943,28 @@ const DAManager = {
 
     this.logDAPayment({ month, paymentDate, amount, method, remark });
     closeModal('daOfficePaymentModal');
-    alert(`✓ Office payment of ${formatBDT(amount)} recorded for ${month} successfully!`);
+    alert(`✓ Office payment of ${formatBDT(amount)} recorded successfully!`);
   },
 
   markFullMonthSettled() {
-    const sched = this.getMonthSchedule(this.activeMonth);
-    if (sched.dueFromOffice <= 0) {
-      alert(`This month (${sched.monthName}) is already completely settled!`);
+    const sched = this.getSchedule();
+    const due = sched.lastPaidDate ? sched.remainingAmount : sched.totalBillAmount;
+
+    if (due <= 0) {
+      alert(`All DA claims in this period are already fully settled!`);
       return;
     }
 
-    if (confirm(`Confirm recording full office settlement of ${formatBDT(sched.dueFromOffice)} for ${sched.monthName}?`)) {
+    if (confirm(`Confirm marking remaining DA balance of ${formatBDT(due)} for ${sched.periodLabel} as paid by office up to ${sched.endDate}?`)) {
       this.logDAPayment({
-        month: this.activeMonth,
-        paymentDate: new Date().toISOString().split('T')[0],
-        amount: sched.dueFromOffice,
+        month: sched.activeMonth,
+        paymentDate: sched.endDate,
+        amount: due,
         method: 'Bank Transfer',
-        remark: 'Full month settlement from office accounts'
+        remark: `Full period settlement up to ${sched.endDate}`
       });
-      alert(`✓ Full DA bill of ${formatBDT(sched.dueFromOffice)} marked as received from office!`);
+      this.setLastPaidDate(sched.endDate);
+      alert(`✓ Full DA bill up to ${sched.endDate} (${formatBDT(due)}) marked as received from office!`);
     }
   },
 
@@ -589,7 +1000,7 @@ const DAManager = {
 
   // Formal Printable DA Statement & Claim Sheet
   openPrintVoucherModal() {
-    const sched = this.getMonthSchedule(this.activeMonth);
+    const sched = this.getSchedule();
     const modalBody = document.getElementById('daVoucherModalBody');
     if (!modalBody) return;
 
@@ -606,6 +1017,11 @@ const DAManager = {
         </td>
         <td style="text-align: right;">${formatBDT(d.rate)}</td>
         <td style="text-align: right; font-weight: 700; color: #059669;">${formatBDT(d.amount)}</td>
+        <td style="text-align: center;">
+          ${d.isPaid 
+            ? '<span style="color: #059669; font-weight: 700;">Office Paid</span>' 
+            : '<span style="color: #dc2626; font-weight: 800;">REMAINING DUE</span>'}
+        </td>
       </tr>
     `).join('');
 
@@ -621,7 +1037,7 @@ const DAManager = {
           </div>
           <div style="text-align: right;">
             <h2 style="font-size: 1.4rem; font-weight: 800; color: #0284c7; margin: 0; text-transform: uppercase;">DAILY ALLOWANCE (DA) CLAIM</h2>
-            <p style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-top: 0.3rem;">Month: <span style="color: #0284c7;">${sched.monthName}</span></p>
+            <p style="font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-top: 0.3rem;">Period: <span style="color: #0284c7;">${sched.periodLabel}</span></p>
             <p style="font-size: 0.82rem; color: #475569; margin: 0.2rem 0 0 0;">Print Date: ${formatDate(new Date().toISOString().split('T')[0])}</p>
           </div>
         </div>
@@ -641,15 +1057,15 @@ const DAManager = {
           <div>
             <div style="font-size: 0.75rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Total Claim Amount</div>
             <div style="font-size: 1.25rem; font-weight: 900; color: #059669;">${formatBDT(sched.totalBillAmount)}</div>
-            <div style="font-size: 0.72rem; color: #059669; font-weight: 600;">Full Month Bill</div>
+            <div style="font-size: 0.72rem; color: #059669; font-weight: 600;">Earned Allowance</div>
           </div>
           <div>
-            <div style="font-size: 0.75rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Office Settlement</div>
-            <div style="font-size: 1.15rem; font-weight: 800; color: ${sched.dueFromOffice > 0 ? '#dc2626' : '#059669'};">
-              ${sched.dueFromOffice > 0 ? `Due: ${formatBDT(sched.dueFromOffice)}` : 'SETTLED IN FULL'}
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Remaining to Receive</div>
+            <div style="font-size: 1.25rem; font-weight: 900; color: ${sched.remainingAmount > 0 ? '#dc2626' : '#059669'};">
+              ${formatBDT(sched.remainingAmount)}
             </div>
             <div style="font-size: 0.72rem; color: #64748b;">
-              ${sched.lastPaidDate ? `Paid: ${formatBDT(sched.officePaidAmount)} (${formatDate(sched.lastPaidDate)})` : 'Unpaid from office'}
+              ${sched.lastPaidDate ? `Paid up to ${formatDate(sched.lastPaidDate)} (${sched.paidDaysCount} d)` : 'Unpaid from office'}
             </div>
           </div>
         </div>
@@ -658,42 +1074,49 @@ const DAManager = {
         <table class="excel-table" style="width: 100%; margin-bottom: 1.5rem; font-size: 0.88rem;">
           <thead>
             <tr style="background: #0284c7; color: white;">
-              <th style="width: 8%; text-align: center;">#</th>
-              <th style="width: 25%;">Date & Day</th>
-              <th style="width: 37%;">Duty Type & Nature of Work</th>
-              <th style="width: 15%; text-align: right;">Daily Rate (৳)</th>
-              <th style="width: 15%; text-align: right;">Claim Amount (৳)</th>
+              <th style="width: 6%; text-align: center;">#</th>
+              <th style="width: 24%;">Date & Day</th>
+              <th style="width: 32%;">Duty Type & Nature of Work</th>
+              <th style="width: 12%; text-align: right;">Rate (৳)</th>
+              <th style="width: 13%; text-align: right;">Claim (৳)</th>
+              <th style="width: 13%; text-align: center;">Payment Status</th>
             </tr>
           </thead>
           <tbody>
             ${rowsHtml}
           </tbody>
           <tfoot>
-            <tr style="background: #f1f5f9; font-weight: 700;">
-              <td colspan="4" style="text-align: right;">Total DA Claim for ${sched.monthName} (${sched.workingDaysCount} Days):</td>
-              <td style="text-align: right; color: #059669; font-size: 1rem;">${formatBDT(sched.totalBillAmount)}</td>
+            <tr style="background: #f1f5f9; font-weight: 800;">
+              <td colspan="4" style="text-align: right; padding: 0.6rem;">Total Claimed Allowance (${sched.workingDaysCount} Working Days):</td>
+              <td style="text-align: right; color: #059669; font-size: 1.05rem;">${formatBDT(sched.totalBillAmount)}</td>
+              <td></td>
             </tr>
-            <tr style="background: #e2e8f0; font-weight: 600;">
-              <td colspan="5" style="text-align: right; color: #0284c7; font-size: 0.88rem;">
-                <strong>Amount in Words:</strong> ${typeof numberToWordsBDT === 'function' ? numberToWordsBDT(sched.totalBillAmount) : ''}
-              </td>
+            <tr style="background: #f8fafc; font-weight: 800;">
+              <td colspan="4" style="text-align: right; padding: 0.6rem; color: #059669;">Office Paid Up To ${sched.lastPaidDate ? formatDate(sched.lastPaidDate) : 'N/A'} (${sched.paidDaysCount} Days):</td>
+              <td style="text-align: right; color: #059669;">${formatBDT(sched.paidAmount)}</td>
+              <td></td>
+            </tr>
+            <tr style="background: #fee2e2; font-weight: 900;">
+              <td colspan="4" style="text-align: right; padding: 0.7rem; color: #dc2626; font-size: 1rem;">NET REMAINING BALANCE TO RECEIVE (${sched.remainingDaysCount} Days):</td>
+              <td style="text-align: right; color: #dc2626; font-size: 1.15rem;">${formatBDT(sched.remainingAmount)}</td>
+              <td style="text-align: center; color: #dc2626; font-size: 0.85rem;">DUE FROM OFFICE</td>
             </tr>
           </tfoot>
         </table>
 
         <!-- Signatures -->
-        <div style="display: flex; justify-content: space-between; margin-top: 4.5rem; padding-top: 1rem; border-top: 1px dashed #cbd5e1;">
-          <div style="text-align: center; min-width: 180px;">
-            <div style="border-bottom: 1px solid #0f172a; margin-bottom: 0.4rem; height: 30px;"></div>
-            <p style="font-size: 0.82rem; font-weight: 700; color: #0f172a;">Employee Signature<br>(Md Nazmul Hasan)</p>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 3.5rem; padding-top: 1rem;">
+          <div style="text-align: center; width: 220px; border-top: 1.5px solid #94a3b8; padding-top: 0.4rem;">
+            <p style="font-weight: 700; margin: 0; color: #0f172a; font-size: 0.85rem;">Md Nazmul Hasan</p>
+            <p style="margin: 0; font-size: 0.75rem; color: #64748b;">Executive Claimant</p>
           </div>
-          <div style="text-align: center; min-width: 180px;">
-            <div style="border-bottom: 1px solid #0f172a; margin-bottom: 0.4rem; height: 30px;"></div>
-            <p style="font-size: 0.82rem; font-weight: 700; color: #0f172a;">Accounts Department<br>(Checked & Passed)</p>
+          <div style="text-align: center; width: 220px; border-top: 1.5px solid #94a3b8; padding-top: 0.4rem;">
+            <p style="font-weight: 700; margin: 0; color: #0f172a; font-size: 0.85rem;">Manager / In-Charge</p>
+            <p style="margin: 0; font-size: 0.75rem; color: #64748b;">Verified By</p>
           </div>
-          <div style="text-align: center; min-width: 180px;">
-            <div style="border-bottom: 1px solid #0f172a; margin-bottom: 0.4rem; height: 30px;"></div>
-            <p style="font-size: 0.82rem; font-weight: 700; color: #0f172a;">Approved By<br>(Managing Director / GM)</p>
+          <div style="text-align: center; width: 220px; border-top: 1.5px solid #94a3b8; padding-top: 0.4rem;">
+            <p style="font-weight: 700; margin: 0; color: #0f172a; font-size: 0.85rem;">Accounts Department</p>
+            <p style="margin: 0; font-size: 0.75rem; color: #64748b;">Approved & Settled By</p>
           </div>
         </div>
 
@@ -705,11 +1128,24 @@ const DAManager = {
   },
 
   downloadDAPDF() {
-    const filename = `Jago_DA_Bill_${this.activeMonth}.pdf`;
-    if (typeof downloadElementAsPDF === 'function') {
-      downloadElementAsPDF('daVoucherModalBody', filename);
-    } else {
-      window.print();
-    }
+    this.openPrintVoucherModal();
+    setTimeout(() => {
+      const element = document.getElementById('daVoucherModalBody');
+      if (!element) return;
+      const sched = this.getSchedule();
+      const periodClean = sched.filterMode === 'month' ? sched.activeMonth : `${sched.startDate}_to_${sched.endDate}`;
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `Jago_DA_Bill_Claim_${periodClean}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(element).save();
+      } else {
+        window.print();
+      }
+    }, 400);
   }
 };

@@ -15,6 +15,7 @@ const STORAGE_KEYS = {
   DA_CONFIG: 'jago_da_config_v1',
   DA_OVERRIDES: 'jago_da_overrides_v1',
   DA_PAYMENTS: 'jago_da_payments_v1',
+  DA_LAST_PAID_DATE: 'jago_da_last_paid_date_v1',
   CONVEYANCE_PAYMENTS: 'jago_conveyance_payments_v1',
   THEME: 'jago_theme_v1'
 };
@@ -1614,6 +1615,7 @@ const Storage = {
         daConfig: this.get(STORAGE_KEYS.DA_CONFIG, { currentRate: 120, effectiveDate: '2026-01-01', rateHistory: [] }),
         daOverrides: this.get(STORAGE_KEYS.DA_OVERRIDES, {}),
         daPayments: this.get(STORAGE_KEYS.DA_PAYMENTS, []),
+        daLastPaidDate: this.get(STORAGE_KEYS.DA_LAST_PAID_DATE, ''),
         conveyancePayments: this.get(STORAGE_KEYS.CONVEYANCE_PAYMENTS, [])
       };
       localStorage.setItem('jago_lifetime_backup_v1', JSON.stringify(snapshot));
@@ -1686,6 +1688,7 @@ const Storage = {
             localStorage.setItem(STORAGE_KEYS.DA_OVERRIDES, JSON.stringify(mergedOvr));
           }
           smartMergeTable(STORAGE_KEYS.DA_PAYMENTS, data.daPayments);
+          if (data.daLastPaidDate !== undefined) localStorage.setItem(STORAGE_KEYS.DA_LAST_PAID_DATE, JSON.stringify(data.daLastPaidDate));
           smartMergeTable(STORAGE_KEYS.CONVEYANCE_PAYMENTS, data.conveyancePayments);
           if (Array.isArray(data.users) && data.users.length > 0) {
             smartMergeTable(STORAGE_KEYS.USERS, data.users);
@@ -1741,7 +1744,8 @@ const Storage = {
         daConfig: this.get(STORAGE_KEYS.DA_CONFIG, { currentRate: 120, effectiveDate: '2026-01-01', rateHistory: [] }),
         daOverrides: this.get(STORAGE_KEYS.DA_OVERRIDES, {}),
         daPayments: this.get(STORAGE_KEYS.DA_PAYMENTS, []),
-        conveyancePayments: this.get(STORAGE_KEYS.CONVEYANCE_PAYMENTS, [])
+        conveyancePayments: this.get(STORAGE_KEYS.CONVEYANCE_PAYMENTS, []),
+        daLastPaidDate: this.get(STORAGE_KEYS.DA_LAST_PAID_DATE, '')
       };
       await fetch(url, {
         method: 'POST',
@@ -1964,6 +1968,7 @@ function importAppData(jsonFile, syncMode = 'overwrite', callback) {
         if (data.daOverrides && typeof data.daOverrides === 'object') Storage.set(STORAGE_KEYS.DA_OVERRIDES, data.daOverrides);
         if (Array.isArray(data.daPayments)) Storage.set(STORAGE_KEYS.DA_PAYMENTS, data.daPayments);
         if (Array.isArray(data.conveyancePayments)) Storage.set(STORAGE_KEYS.CONVEYANCE_PAYMENTS, data.conveyancePayments);
+        if (data.daLastPaidDate !== undefined) Storage.set(STORAGE_KEYS.DA_LAST_PAID_DATE, data.daLastPaidDate);
       } else {
         const mergeArraysById = (existingKey, incomingArr) => {
           if (!Array.isArray(incomingArr)) return;
