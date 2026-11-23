@@ -41,6 +41,7 @@ const InvoiceManager = {
         vatInvoiceNo: vatNo,
         cleanInvNo: cleanIdStr(invNo),
         cleanVatNo: cleanIdStr(vatNo),
+        hasExplicitInvNo: !!(deliv.invoiceNo && deliv.invoiceNo.trim()),
         date: deliv.date,
         time: deliv.time || '12:00 PM',
         customer: cust,
@@ -62,7 +63,7 @@ const InvoiceManager = {
       };
     });
 
-    // Step 1: Explicitly match collections by Invoice No, VAT No, or Remark mention
+    // Step 1: Explicitly match collections by Invoice No, VAT No, or explicit Remark mention
     const unallocatedCollections = [];
 
     collections.forEach(coll => {
@@ -71,22 +72,49 @@ const InvoiceManager = {
 
       const collInvClean = cleanIdStr(coll.invoiceNo);
       const collVatClean = cleanIdStr(coll.vatInvoiceNo);
-      const collRemark = (coll.remark || '').toUpperCase();
+      const collRemark = (coll.remark || '').trim();
       const collPartyLower = (coll.partyName || '').trim().toLowerCase();
 
       let matchedInv = null;
 
-      // Check explicit match against invoices
-      for (const inv of invoiceList) {
-        const isInvMatch = collInvClean && (collInvClean === inv.cleanInvNo || (inv.cleanVatNo && collInvClean === inv.cleanVatNo));
-        const isVatMatch = collVatClean && (collVatClean === inv.cleanVatNo || (inv.cleanInvNo && collVatClean === inv.cleanInvNo));
-        const isRemarkInvMatch = inv.cleanInvNo && inv.cleanInvNo.length >= 2 && collRemark.includes(inv.cleanInvNo);
-        const isRemarkVatMatch = inv.cleanVatNo && inv.cleanVatNo.length >= 2 && collRemark.includes(inv.cleanVatNo);
+      // 1. Direct match with partyName + (invoiceNo or vatInvoiceNo)
+      if (collInvClean || collVatClean) {
+        matchedInv = invoiceList.find(inv => 
+          inv.partyLower === collPartyLower &&
+          ((collInvClean && (inv.cleanInvNo === collInvClean || inv.cleanVatNo === collInvClean)) ||
+           (collVatClean && (inv.cleanVatNo === collVatClean || inv.cleanInvNo === collVatClean)))
+        );
 
-        if (isInvMatch || isVatMatch || isRemarkInvMatch || isRemarkVatMatch) {
-          matchedInv = inv;
-          break;
+        // Fallback: match by clean invoiceNo across all parties if unique
+        if (!matchedInv && collInvClean) {
+          matchedInv = invoiceList.find(inv => inv.cleanInvNo === collInvClean);
         }
+      }
+
+      // 2. Explicit remark pattern (e.g. 'Payment for Invoice #135' or 'Invoice #202')
+      if (!matchedInv && collRemark) {
+        const m = collRemark.match(/(?:payment\s+for\s+invoice|invoice|inv|bill)\s*[:#\s]*([A-Za-z0-9\-]+)/i);
+        if (m && m[1]) {
+          const remClean = cleanIdStr(m[1]);
+          if (remClean) {
+            matchedInv = invoiceList.find(inv => 
+              inv.partyLower === collPartyLower && (inv.cleanInvNo === remClean || inv.cleanVatNo === remClean)
+            );
+            if (!matchedInv) {
+              matchedInv = invoiceList.find(inv => inv.cleanInvNo === remClean || inv.cleanVatNo === remClean);
+            }
+          }
+        }
+      }
+
+      // 3. Match unallocated collection only to delivery of SAME party that had NO explicit invoiceNo
+      if (!matchedInv && !collInvClean && !collVatClean && collPartyLower) {
+        matchedInv = invoiceList.find(inv => 
+          !inv.hasExplicitInvNo &&
+          inv.partyLower === collPartyLower &&
+          coll.date >= inv.date &&
+          inv.paidAmount < inv.totalAmount
+        );
       }
 
       if (matchedInv) {
@@ -115,34 +143,7 @@ const InvoiceManager = {
       }
     });
 
-    // Step 2: Allocate general/unallocated customer collections chronologically to remaining invoice dues for that customer
-    unallocatedCollections.forEach(coll => {
-      if (!coll.partyLower) return;
-      let remainingColl = coll.amount;
-
-      for (const inv of invoiceList) {
-        if (remainingColl <= 0) break;
-        if (inv.partyLower === coll.partyLower && inv.paidAmount < inv.totalAmount) {
-          const needed = inv.totalAmount - inv.paidAmount;
-          const applyAmt = Math.min(needed, remainingColl);
-          inv.paidAmount += applyAmt;
-          remainingColl -= applyAmt;
-
-          inv.paymentHistory.push({
-            id: coll.id,
-            date: coll.date,
-            time: coll.time,
-            amount: applyAmt,
-            paymentMethod: coll.paymentMethod || 'Cash',
-            recipientPerson: coll.recipientPerson || '',
-            remark: coll.remark || '',
-            matchType: 'Customer General Collection'
-          });
-        }
-      }
-    });
-
-    // Step 3: Compute final status & due amounts
+    // Step 2: Compute final status & due amounts
     invoiceList.forEach(inv => {
       if (inv.paidAmount > inv.totalAmount) {
         inv.paidAmount = inv.totalAmount;
@@ -186,34 +187,7 @@ const InvoiceManager = {
     // Sort chronologically descending (newest invoices first)
     invoices.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 
-    // Summary Metrics Counters
-    let totalCount = invoices.length;
-    let grandSales = 0;
-    let grandCollected = 0;
-    let grandDue = 0;
-    let vatCount = 0;
-
-    invoices.forEach(inv => {
-      grandSales += inv.totalAmount;
-      grandCollected += inv.paidAmount;
-      grandDue += inv.dueAmount;
-      if (inv.vatInvoiceNo) vatCount++;
-    });
-
-    // Update Summary Tickers
-    const countElem = document.getElementById('invoicesTotalCount');
-    const salesElem = document.getElementById('invoicesTotalSales');
-    const collElem = document.getElementById('invoicesTotalCollected');
-    const dueElem = document.getElementById('invoicesTotalDue');
-    const vatElem = document.getElementById('invoicesVatCount');
-
-    if (countElem) countElem.innerText = totalCount;
-    if (salesElem) salesElem.innerText = formatBDT(grandSales);
-    if (collElem) collElem.innerText = formatBDT(grandCollected);
-    if (dueElem) dueElem.innerText = formatBDT(grandDue);
-    if (vatElem) vatElem.innerText = vatCount;
-
-    // Apply Filters
+    // Apply Filters first
     if (searchTerm) {
       invoices = invoices.filter(inv => 
         inv.invoiceNo.toLowerCase().includes(searchTerm) ||
@@ -239,6 +213,33 @@ const InvoiceManager = {
     if (toDate) {
       invoices = invoices.filter(inv => inv.date <= toDate);
     }
+
+    // Summary Metrics Counters on Filtered / Active Invoices
+    let totalCount = invoices.length;
+    let grandSales = 0;
+    let grandCollected = 0;
+    let grandDue = 0;
+    let vatCount = 0;
+
+    invoices.forEach(inv => {
+      grandSales += inv.totalAmount;
+      grandCollected += inv.paidAmount;
+      grandDue += inv.dueAmount;
+      if (inv.vatInvoiceNo) vatCount++;
+    });
+
+    // Update Summary Tickers
+    const countElem = document.getElementById('invoicesTotalCount');
+    const salesElem = document.getElementById('invoicesTotalSales');
+    const collElem = document.getElementById('invoicesTotalCollected');
+    const dueElem = document.getElementById('invoicesTotalDue');
+    const vatElem = document.getElementById('invoicesVatCount');
+
+    if (countElem) countElem.innerText = totalCount;
+    if (salesElem) salesElem.innerText = formatBDT(grandSales);
+    if (collElem) collElem.innerText = formatBDT(grandCollected);
+    if (dueElem) dueElem.innerText = formatBDT(grandDue);
+    if (vatElem) vatElem.innerText = vatCount;
 
     if (invoices.length === 0) {
       tbody.innerHTML = `
@@ -468,7 +469,44 @@ const InvoiceManager = {
     // Sort chronologically descending (newest invoices first)
     invoices.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 
-    // Summary Metrics Counters
+    // Apply Search & Filtering First
+    if (searchTerm) {
+      invoices = invoices.filter(inv =>
+        inv.invoiceNo.toLowerCase().includes(searchTerm) ||
+        (inv.vatInvoiceNo && inv.vatInvoiceNo.toLowerCase().includes(searchTerm)) ||
+        inv.partyName.toLowerCase().includes(searchTerm) ||
+        inv.customer.zone.toLowerCase().includes(searchTerm) ||
+        inv.paymentHistory.some(pm =>
+          (pm.paymentMethod && pm.paymentMethod.toLowerCase().includes(searchTerm)) ||
+          (pm.recipientPerson && pm.recipientPerson.toLowerCase().includes(searchTerm)) ||
+          (pm.remark && pm.remark.toLowerCase().includes(searchTerm))
+        )
+      );
+    }
+
+    if (selectedCust) {
+      invoices = invoices.filter(inv => inv.partyName === selectedCust);
+    }
+
+    if (selectedStatus) {
+      invoices = invoices.filter(inv => inv.status === selectedStatus);
+    }
+
+    if (selectedMethod) {
+      invoices = invoices.filter(inv =>
+        inv.paymentHistory.some(pm => (pm.paymentMethod || 'Cash').toLowerCase().includes(selectedMethod.toLowerCase()))
+      );
+    }
+
+    if (fromDate) {
+      invoices = invoices.filter(inv => inv.date >= fromDate);
+    }
+
+    if (toDate) {
+      invoices = invoices.filter(inv => inv.date <= toDate);
+    }
+
+    // Summary Metrics Counters on Active / Filtered Invoices
     let totalSales = 0;
     let totalCollected = 0;
     let totalDue = 0;
@@ -527,43 +565,6 @@ const InvoiceManager = {
     if (paidCntElem) paidCntElem.innerText = fullyPaidCount;
     if (partCntElem) partCntElem.innerText = partialCount;
     if (unpCntElem) unpCntElem.innerText = unpaidCount;
-
-    // Apply Search & Filtering
-    if (searchTerm) {
-      invoices = invoices.filter(inv =>
-        inv.invoiceNo.toLowerCase().includes(searchTerm) ||
-        (inv.vatInvoiceNo && inv.vatInvoiceNo.toLowerCase().includes(searchTerm)) ||
-        inv.partyName.toLowerCase().includes(searchTerm) ||
-        inv.customer.zone.toLowerCase().includes(searchTerm) ||
-        inv.paymentHistory.some(pm =>
-          (pm.paymentMethod && pm.paymentMethod.toLowerCase().includes(searchTerm)) ||
-          (pm.recipientPerson && pm.recipientPerson.toLowerCase().includes(searchTerm)) ||
-          (pm.remark && pm.remark.toLowerCase().includes(searchTerm))
-        )
-      );
-    }
-
-    if (selectedCust) {
-      invoices = invoices.filter(inv => inv.partyName === selectedCust);
-    }
-
-    if (selectedStatus) {
-      invoices = invoices.filter(inv => inv.status === selectedStatus);
-    }
-
-    if (selectedMethod) {
-      invoices = invoices.filter(inv =>
-        inv.paymentHistory.some(pm => (pm.paymentMethod || 'Cash').toLowerCase().includes(selectedMethod.toLowerCase()))
-      );
-    }
-
-    if (fromDate) {
-      invoices = invoices.filter(inv => inv.date >= fromDate);
-    }
-
-    if (toDate) {
-      invoices = invoices.filter(inv => inv.date <= toDate);
-    }
 
     if (invoices.length === 0) {
       tbody.innerHTML = `
@@ -664,6 +665,39 @@ const InvoiceManager = {
   },
 
   openAddPaymentModalForInvoice(invoiceNo, partyName, dueAmount) {
+    if (dueAmount <= 0) {
+      alert(`Invoice #${invoiceNo} is already FULLY PAID.\n\nNo further collection entry is required.`);
+      return;
+    }
+
+    if (typeof switchTab === 'function') {
+      switchTab('masterInputTab');
+      setTimeout(() => {
+        const partySelect = document.getElementById('masterCollPartyName');
+        const invInput = document.getElementById('masterCollInvoiceNo');
+        if (partySelect && partyName) {
+          for (let i = 0; i < partySelect.options.length; i++) {
+            if (partySelect.options[i].value.toLowerCase() === partyName.toLowerCase()) {
+              partySelect.selectedIndex = i;
+              break;
+            }
+          }
+          if (typeof MasterInputManager !== 'undefined') {
+            MasterInputManager.updateInvoiceDatalist('masterCollPartyName', 'masterCollInvoiceDatalist');
+          }
+        }
+        if (invInput) {
+          invInput.value = invoiceNo;
+          if (typeof MasterInputManager !== 'undefined') {
+            MasterInputManager.autoFillFromInvoice('masterCollPartyName', 'masterCollInvoiceNo', 'masterCollAmount', 'masterCollItemDetailsPreview');
+          }
+        }
+        const collForm = document.getElementById('masterCollectionForm');
+        if (collForm) collForm.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+      return;
+    }
+
     if (typeof openDaybookModalWithType === 'function') {
       openDaybookModalWithType('collection');
     } else if (typeof openModal === 'function') {

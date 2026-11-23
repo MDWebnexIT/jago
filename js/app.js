@@ -195,6 +195,10 @@ function refreshCurrentTabContent() {
     case 'masterInputTab':
       CustomerManager.populateCustomerDropdowns();
       ItemManager.populateItemDropdowns();
+      if (typeof MasterInputManager !== 'undefined') {
+        MasterInputManager.updateInvoiceDatalist('masterCollPartyName', 'masterCollInvoiceDatalist');
+        MasterInputManager.updateInvoiceDatalist('masterCashPartyName', 'masterCashInvoiceDatalist');
+      }
       break;
     case 'ledgerTab':
       if (typeof LedgerManager !== 'undefined') {

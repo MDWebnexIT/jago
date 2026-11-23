@@ -347,7 +347,7 @@
             <form id="masterCollectionForm" style="padding-top: 1rem;">
               <div class="form-group">
                 <label for="masterCollPartyName">Select Customer / Shop Name *</label>
-                <select class="form-select customer-party-select" id="masterCollPartyName" required onchange="MasterInputManager.autoFillFromInvoice('masterCollPartyName', 'masterCollInvoiceNo', 'masterCollAmount', 'masterCollItemDetailsPreview')">
+                <select class="form-select customer-party-select" id="masterCollPartyName" required onchange="MasterInputManager.onPartySelectChange('coll')">
                   <!-- Prepopulated -->
                 </select>
               </div>
@@ -355,7 +355,8 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="masterCollInvoiceNo">Invoice No (Auto Lookup)</label>
-                  <input type="text" class="form-control" id="masterCollInvoiceNo" placeholder="e.g. INV-1024">
+                  <input type="text" class="form-control" id="masterCollInvoiceNo" list="masterCollInvoiceDatalist" placeholder="e.g. 203 or INV-1024" autocomplete="off">
+                  <datalist id="masterCollInvoiceDatalist"></datalist>
                 </div>
                 <div class="form-group">
                   <label for="masterCollAmount">Collection Amount (৳) *</label>
@@ -467,7 +468,7 @@
             <form id="masterCashForm" style="padding-top: 1rem;">
               <div class="form-group">
                 <label for="masterCashPartyName">Select Customer / Shop Name *</label>
-                <select class="form-select customer-party-select" id="masterCashPartyName" required onchange="MasterInputManager.autoFillFromInvoice('masterCashPartyName', 'masterCashInvoiceNo', 'masterCashAmount', 'masterCashItemDetailsPreview')">
+                <select class="form-select customer-party-select" id="masterCashPartyName" required onchange="MasterInputManager.onPartySelectChange('cash')">
                   <!-- Prepopulated -->
                 </select>
               </div>
@@ -475,7 +476,8 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="masterCashInvoiceNo">Invoice No (Optional Lookup)</label>
-                  <input type="text" class="form-control" id="masterCashInvoiceNo" placeholder="e.g. INV-1024">
+                  <input type="text" class="form-control" id="masterCashInvoiceNo" list="masterCashInvoiceDatalist" placeholder="e.g. 203 or INV-1024" autocomplete="off">
+                  <datalist id="masterCashInvoiceDatalist"></datalist>
                 </div>
                 <div class="form-group">
                   <label for="masterCashAmount">Cash Amount (৳) *</label>
