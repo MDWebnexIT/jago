@@ -1,7 +1,7 @@
 {
     "version": "1.0",
     "appName": "Jago Corporation PLC Sales & Marketing Management",
-    "exportDate": "2026-11-23T18:36:28.203Z",
+    "exportDate": "2026-11-23T20:19:52.756Z",
     "users": [
         {
             "userId": "nazmul",
@@ -8713,5 +8713,32 @@
         "Puran Dhaka",
         "chankharpul",
         "golapbug"
+    ],
+    "daConfig": {
+        "currentRate": 120,
+        "effectiveDate": "2026-01-01",
+        "rateHistory": []
+    },
+    "daOverrides": [],
+    "daPayments": [],
+    "conveyancePayments": [
+        {
+            "id": "convpay-b1nk9n19q",
+            "month": "2026-10",
+            "paymentDate": "2026-11-08",
+            "amount": 3390,
+            "method": "Cash",
+            "remark": "Conveyance Reimbursement for 2026-10",
+            "createdAt": "2026-11-23T20:19:52.751Z"
+        },
+        {
+            "id": "convpay-k2j8hv1a4",
+            "month": "2026-09",
+            "paymentDate": "2026-10-12",
+            "amount": 4370,
+            "method": "Bank Transfer",
+            "remark": "Conveyance Reimbursement for 2026-09",
+            "createdAt": "2026-11-23T20:19:06.915Z"
+        }
     ]
 }

@@ -31,36 +31,45 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Navigation Handling
+function switchTab(targetTab) {
+  if (!targetTab) return;
+
+  if (SessionManager.isPublicViewMode() && !SessionManager.isPublicModuleAllowed(targetTab)) {
+    showToast("This section is restricted in Public View mode.", "warning");
+    return;
+  }
+
+  document.querySelectorAll('.nav-item, .mobile-nav-item, .mobile-drawer-item').forEach(n => {
+    if (n.getAttribute('data-tab') === targetTab) {
+      n.classList.add('active');
+    } else {
+      n.classList.remove('active');
+    }
+  });
+
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  tabPanels.forEach(panel => panel.classList.remove('active'));
+
+  const activePanel = document.getElementById(targetTab);
+  if (activePanel) {
+    activePanel.classList.add('active');
+  }
+
+  closeMobileSidebar();
+  if (typeof closeModal === 'function') closeModal('mobileNavDrawerModal');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  refreshCurrentTabContent();
+}
+window.switchTab = switchTab;
+
 function initNavigation() {
   const navItems = document.querySelectorAll('.nav-item, .mobile-nav-item, .mobile-drawer-item');
   navItems.forEach(item => {
     item.addEventListener('click', () => {
       const targetTab = item.getAttribute('data-tab');
-      if (!targetTab) return;
-
-      if (SessionManager.isPublicViewMode() && !SessionManager.isPublicModuleAllowed(targetTab)) {
-        showToast("This section is restricted in Public View mode.", "warning");
-        return;
+      if (targetTab) {
+        switchTab(targetTab);
       }
-
-      document.querySelectorAll('.nav-item, .mobile-nav-item, .mobile-drawer-item').forEach(n => {
-        if (n.getAttribute('data-tab') === targetTab) {
-          n.classList.add('active');
-        } else {
-          n.classList.remove('active');
-        }
-      });
-
-      const tabPanels = document.querySelectorAll('.tab-panel');
-      tabPanels.forEach(panel => panel.classList.remove('active'));
-
-      const activePanel = document.getElementById(targetTab);
-      if (activePanel) activePanel.classList.add('active');
-
-      closeMobileSidebar();
-      if (typeof closeModal === 'function') closeModal('mobileNavDrawerModal');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      refreshCurrentTabContent();
     });
   });
 }
@@ -1010,7 +1019,7 @@ function openPublicShareModal() {
 
   // Populate Granular Module Checkboxes
   const modules = config.modules || {};
-  ['reportTab', 'customerTab', 'daybookTab', 'conveyanceTab', 'conveyanceReportTab', 'ledgerTab', 'invoicesTab', 'itemTab'].forEach(t => {
+  ['reportTab', 'customerTab', 'daybookTab', 'conveyanceTab', 'conveyanceReportTab', 'daBillTab', 'ledgerTab', 'invoicesTab', 'paymentHistoryTab', 'itemTab'].forEach(t => {
     const cb = document.getElementById(`pubModule_${t}`);
     if (cb) cb.checked = (modules[t] === true);
   });

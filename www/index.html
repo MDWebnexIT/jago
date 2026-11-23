@@ -18,8 +18,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
   <!-- Application Stylesheets -->
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/mobile.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261124_02">
+  <link rel="stylesheet" href="css/mobile.css?v=20261124_02">
 </head>
 <body data-theme="dark">
 
@@ -107,6 +107,10 @@
         <i class="ri-exchange-dollar-line"></i>
         <span>Invoice Payment History</span>
       </div>
+      <div class="nav-item" data-tab="conveyanceTab">
+        <i class="ri-route-line"></i>
+        <span>Conveyance Bill</span>
+      </div>
       <div class="nav-item" data-tab="conveyanceReportTab">
         <i class="ri-car-line"></i>
         <span>Conveyance Report</span>
@@ -131,7 +135,7 @@
         <i class="ri-safe-2-line"></i>
         <span>Cash Clearance</span>
       </div>
-      <div class="nav-item" data-tab="reportsTab">
+      <div class="nav-item" data-tab="reportTab">
         <i class="ri-bar-chart-box-line"></i>
         <span>Market Sales Report</span>
       </div>
@@ -224,6 +228,9 @@
         </button>
         <button class="mobile-action-pill pill-delivery" onclick="DayBookManager.openEntryModal('Delivery')">
           <i class="ri-truck-fill"></i> + Delivery
+        </button>
+                <button class="mobile-action-pill" style="background: rgba(245, 158, 11, 0.18); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.4); font-weight: 700;" onclick="switchTab('daBillTab')">
+          <i class="ri-restaurant-line"></i> DA Bill
         </button>
         <button class="mobile-action-pill pill-conveyance" onclick="ConveyanceManager.openModal()">
           <i class="ri-car-fill"></i> + Conveyance
@@ -2612,6 +2619,16 @@
               <span>📦 Items & Pricing</span>
               <input type="checkbox" id="pubModule_itemTab" onchange="handleTogglePublicModule('itemTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
+
+            <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
+              <span>🍽️ DA Bill (Daily Allowance)</span>
+              <input type="checkbox" id="pubModule_daBillTab" onchange="handleTogglePublicModule('daBillTab', this.checked)" style="width: 18px; height: 18px;">
+            </label>
+
+            <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
+              <span>💳 Invoice Payment History</span>
+              <input type="checkbox" id="pubModule_paymentHistoryTab" onchange="handleTogglePublicModule('paymentHistoryTab', this.checked)" style="width: 18px; height: 18px;">
+            </label>
           </div>
         </div>
 
@@ -2806,18 +2823,18 @@
 
   <!-- Scripts -->
   <script src="js/html2pdf.bundle.min.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/customers.js"></script>
-  <script src="js/items.js"></script>
-  <script src="js/daybook.js"></script>
-  <script src="js/conveyance.js"></script>
-  <script src="js/da_bill.js"></script>
-  <script src="js/reports.js"></script>
-  <script src="js/ledger.js"></script>
-  <script src="js/master_input.js"></script>
-  <script src="js/invoices.js"></script>
-  <script src="js/cash_clearance.js"></script>
-  <script src="js/pwa.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/storage.js?v=20261124_02"></script>
+  <script src="js/customers.js?v=20261124_02"></script>
+  <script src="js/items.js?v=20261124_02"></script>
+  <script src="js/daybook.js?v=20261124_02"></script>
+  <script src="js/conveyance.js?v=20261124_02"></script>
+  <script src="js/da_bill.js?v=20261124_02"></script>
+  <script src="js/reports.js?v=20261124_02"></script>
+  <script src="js/ledger.js?v=20261124_02"></script>
+  <script src="js/master_input.js?v=20261124_02"></script>
+  <script src="js/invoices.js?v=20261124_02"></script>
+  <script src="js/cash_clearance.js?v=20261124_02"></script>
+  <script src="js/pwa.js?v=20261124_02"></script>
+  <script src="js/app.js?v=20261124_02"></script>
 </body>
 </html>

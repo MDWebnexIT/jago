@@ -60,6 +60,7 @@ const SessionManager = {
         customerTab: false,
         conveyanceTab: false,
         conveyanceReportTab: false,
+        daBillTab: true,
         ledgerTab: false,
         invoicesTab: false,
         paymentHistoryTab: false,

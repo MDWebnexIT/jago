@@ -18,8 +18,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
   <!-- Application Stylesheets -->
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/mobile.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261124_02">
+  <link rel="stylesheet" href="css/mobile.css?v=20261124_02">
 </head>
 <body data-theme="dark">
 
@@ -107,9 +107,17 @@
         <i class="ri-exchange-dollar-line"></i>
         <span>Invoice Payment History</span>
       </div>
+      <div class="nav-item" data-tab="conveyanceTab">
+        <i class="ri-route-line"></i>
+        <span>Conveyance Bill</span>
+      </div>
       <div class="nav-item" data-tab="conveyanceReportTab">
         <i class="ri-car-line"></i>
         <span>Conveyance Report</span>
+      </div>
+      <div class="nav-item" data-tab="daBillTab">
+        <i class="ri-restaurant-line"></i>
+        <span>DA Bill (Daily Allowance)</span>
       </div>
       <div class="nav-item" data-tab="ledgerTab">
         <i class="ri-file-list-3-line"></i>
@@ -127,7 +135,7 @@
         <i class="ri-safe-2-line"></i>
         <span>Cash Clearance</span>
       </div>
-      <div class="nav-item" data-tab="reportsTab">
+      <div class="nav-item" data-tab="reportTab">
         <i class="ri-bar-chart-box-line"></i>
         <span>Market Sales Report</span>
       </div>
@@ -184,6 +192,10 @@
         <i class="ri-file-chart-line"></i>
         <span>Conveyance Report</span>
       </div>
+      <div class="nav-item" data-tab="daBillTab">
+        <i class="ri-restaurant-line"></i>
+        <span>DA Bill (Daily Allowance)</span>
+      </div>
       <div class="nav-item" data-tab="reportTab">
         <i class="ri-bar-chart-grouped-line"></i>
         <span>Market Sales Report</span>
@@ -216,6 +228,9 @@
         </button>
         <button class="mobile-action-pill pill-delivery" onclick="DayBookManager.openEntryModal('Delivery')">
           <i class="ri-truck-fill"></i> + Delivery
+        </button>
+                <button class="mobile-action-pill" style="background: rgba(245, 158, 11, 0.18); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.4); font-weight: 700;" onclick="switchTab('daBillTab')">
+          <i class="ri-restaurant-line"></i> DA Bill
         </button>
         <button class="mobile-action-pill pill-conveyance" onclick="ConveyanceManager.openModal()">
           <i class="ri-car-fill"></i> + Conveyance
@@ -347,7 +362,7 @@
             <form id="masterCollectionForm" style="padding-top: 1rem;">
               <div class="form-group">
                 <label for="masterCollPartyName">Select Customer / Shop Name *</label>
-                <select class="form-select customer-party-select" id="masterCollPartyName" required onchange="MasterInputManager.autoFillFromInvoice('masterCollPartyName', 'masterCollInvoiceNo', 'masterCollAmount', 'masterCollItemDetailsPreview')">
+                <select class="form-select customer-party-select" id="masterCollPartyName" required onchange="MasterInputManager.onPartySelectChange('coll')">
                   <!-- Prepopulated -->
                 </select>
               </div>
@@ -355,7 +370,8 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="masterCollInvoiceNo">Invoice No (Auto Lookup)</label>
-                  <input type="text" class="form-control" id="masterCollInvoiceNo" placeholder="e.g. INV-1024">
+                  <input type="text" class="form-control" id="masterCollInvoiceNo" list="masterCollInvoiceDatalist" placeholder="e.g. 203 or INV-1024" autocomplete="off">
+                  <datalist id="masterCollInvoiceDatalist"></datalist>
                 </div>
                 <div class="form-group">
                   <label for="masterCollAmount">Collection Amount (৳) *</label>
@@ -467,7 +483,7 @@
             <form id="masterCashForm" style="padding-top: 1rem;">
               <div class="form-group">
                 <label for="masterCashPartyName">Select Customer / Shop Name *</label>
-                <select class="form-select customer-party-select" id="masterCashPartyName" required onchange="MasterInputManager.autoFillFromInvoice('masterCashPartyName', 'masterCashInvoiceNo', 'masterCashAmount', 'masterCashItemDetailsPreview')">
+                <select class="form-select customer-party-select" id="masterCashPartyName" required onchange="MasterInputManager.onPartySelectChange('cash')">
                   <!-- Prepopulated -->
                 </select>
               </div>
@@ -475,7 +491,8 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="masterCashInvoiceNo">Invoice No (Optional Lookup)</label>
-                  <input type="text" class="form-control" id="masterCashInvoiceNo" placeholder="e.g. INV-1024">
+                  <input type="text" class="form-control" id="masterCashInvoiceNo" list="masterCashInvoiceDatalist" placeholder="e.g. 203 or INV-1024" autocomplete="off">
+                  <datalist id="masterCashInvoiceDatalist"></datalist>
                 </div>
                 <div class="form-group">
                   <label for="masterCashAmount">Cash Amount (৳) *</label>
@@ -1510,6 +1527,48 @@
                 <div class="value" id="convMetricBusOther" style="color: var(--warning);">৳ 0</div>
               </div>
             </div>
+
+            <div class="metric-card">
+              <div class="metric-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--success);">
+                <i class="ri-hand-coin-line"></i>
+              </div>
+              <div class="metric-info">
+                <h3>Office Reimbursed</h3>
+                <div class="value" id="convMetricOfficePaid" style="color: var(--success);">৳ 0.00</div>
+                <div id="convMetricLastPaidDate" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; font-weight: 600;">No payment yet</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon cash">
+                <i class="ri-error-warning-line"></i>
+              </div>
+              <div class="metric-info">
+                <h3>Due from Office</h3>
+                <div class="value" id="convMetricDueFromOffice" style="color: var(--danger);">৳ 0.00</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Pending Reimbursement</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conveyance Office Reimbursement Settlement Card -->
+          <div style="background: rgba(2, 132, 199, 0.06); border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.85rem 1.15rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
+              <strong style="color: var(--primary); font-size: 0.95rem;">
+                <i class="ri-bank-card-line"></i> Conveyance Office Reimbursement & Settlement Status
+              </strong>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-success btn-sm" onclick="ConveyanceManager.openOfficePaymentModal()">
+                  <i class="ri-add-line"></i> + Log Office Payment
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="ConveyanceManager.markFullMonthSettled()" title="Mark entire month due as paid by office">
+                  <i class="ri-checkbox-circle-line"></i> Mark Month Settled
+                </button>
+              </div>
+            </div>
+            <div id="convOfficePaymentsContainer">
+              <!-- Payment records list -->
+            </div>
           </div>
 
           <!-- Advanced Filters Bar -->
@@ -1517,9 +1576,17 @@
             <div class="form-group" style="flex: 1.2; min-width: 170px;">
               <label for="convReportFilterMode" style="font-size: 0.8rem; font-weight: 600;">Report View Mode</label>
               <select id="convReportFilterMode" class="form-select" onchange="ConveyanceManager.onReportFilterModeChange()">
-                <option value="all" selected>View All Recorded Dates (Cumulative)</option>
+                <option value="month" selected>Month by Month View</option>
+                <option value="all">View All Recorded Dates (Cumulative)</option>
                 <option value="dateRange">Date to Date Range</option>
                 <option value="selectedDate">Single Day (Header Date)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="convMonthGroup" style="flex: 1.2; min-width: 160px;">
+              <label for="convReportMonthSelect" style="font-size: 0.8rem; font-weight: 600;">Billing Month</label>
+              <select id="convReportMonthSelect" class="form-select" onchange="ConveyanceManager.renderConveyanceReport()">
+                <!-- Populated dynamically -->
               </select>
             </div>
 
@@ -1621,6 +1688,174 @@
               </tfoot>
             </table>
           </div>
+        </div>
+      </div>
+
+      <!-- TAB 12: DA BILL (DAILY ALLOWANCE BILL) -->
+      <div class="tab-panel" id="daBillTab">
+        <div class="card no-print" style="margin-bottom: 1.5rem;">
+          <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+            <div class="card-title" style="color: var(--primary);">
+              <i class="ri-restaurant-line"></i> Daily Allowance (DA) Bill Management & Claim Hub
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <button class="btn btn-primary btn-sm" onclick="DAManager.openSpecialDutyModal()" title="Add special duty on Friday or holiday">
+                <i class="ri-add-circle-line"></i> + Special Duty Day
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="DAManager.openChangeRateModal()" title="Configure Daily Allowance rate">
+                <i class="ri-settings-3-line"></i> Change DA Rate (৳120)
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="DAManager.openPrintVoucherModal()">
+                <i class="ri-printer-line"></i> Print DA Claim Sheet
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="DAManager.downloadDAPDF()" style="background: #e11d48; border-color: #e11d48; color: white;" title="Download DA Claim Sheet as PDF">
+                <i class="ri-file-pdf-2-line"></i> Download PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Month Selector Toolbar -->
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: rgba(0,0,0,0.12); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; border: 1px solid var(--border-color);">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <label for="daMonthSelect" style="font-weight: 700; font-size: 0.9rem; margin-bottom: 0; color: var(--text-main);">
+                <i class="ri-calendar-2-line"></i> Billing Month:
+              </label>
+              <select id="daMonthSelect" class="form-select" style="min-width: 180px; font-weight: 600;"></select>
+              <button class="btn btn-secondary btn-sm" onclick="DAManager.changeMonth(-1)" title="Previous Month"><i class="ri-arrow-left-s-line"></i> Prev</button>
+              <button class="btn btn-secondary btn-sm" onclick="DAManager.changeMonth(1)" title="Next Month">Next <i class="ri-arrow-right-s-line"></i></button>
+            </div>
+            <div>
+              <span class="badge badge-primary" id="daMetricCurrentRateBadge" style="font-size: 0.85rem; padding: 0.4rem 0.75rem;">
+                Active Rate: ৳120.00/Day
+              </span>
+            </div>
+          </div>
+
+          <!-- DA Ticker Metric Cards -->
+          <div class="metrics-grid" style="margin-bottom: 1.25rem;">
+            <div class="metric-card">
+              <div class="metric-icon delivery">
+                <i class="ri-wallet-3-line"></i>
+              </div>
+              <div class="metric-info">
+                <h3>Total DA Bill Claimed</h3>
+                <div class="value" id="daMetricTotalClaim" style="color: var(--primary);">৳ 0.00</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Full Monthly Allowance</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon collection">
+                <i class="ri-calendar-check-line"></i>
+              </div>
+              <div class="metric-info">
+                <h3>Eligible Duty Days</h3>
+                <div class="value" id="daMetricWorkingDays" style="color: var(--success);">0 Working Days</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Excludes Weekly Fridays</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--success);">
+                <i class="ri-hand-coin-line"></i>
+              </div>
+              <div class="metric-info">
+                <h3>Office Reimbursed</h3>
+                <div class="value" id="daMetricOfficePaid" style="color: var(--success);">৳ 0.00</div>
+                <div id="daMetricLastPaidDate" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; font-weight: 600;">No payment yet</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon cash">
+                <i class="ri-error-warning-line"></i>
+              </div>
+              <div class="metric-info">
+                <h3>Unpaid Due from Office</h3>
+                <div class="value" id="daMetricDueFromOffice" style="color: var(--danger);">৳ 0.00</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Pending Reimbursement</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Office Settlement & Reimbursement Action Box -->
+          <div style="background: rgba(2, 132, 199, 0.06); border: 1.5px solid var(--border-color); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+              <strong style="color: var(--primary); font-size: 0.95rem;">
+                <i class="ri-bank-card-line"></i> Office Reimbursement & Settlement Status
+              </strong>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-success btn-sm" onclick="DAManager.openOfficePaymentModal()">
+                  <i class="ri-add-line"></i> + Log Office Payment
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="DAManager.markFullMonthSettled()" title="Mark entire month due as paid by office">
+                  <i class="ri-checkbox-circle-line"></i> Mark Month Settled
+                </button>
+              </div>
+            </div>
+            <div id="daOfficePaymentsContainer">
+              <!-- Payment records list -->
+            </div>
+          </div>
+
+          <!-- Master Days Table -->
+          <div class="card-header" style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-bottom: 0.5rem;">
+            <div class="card-title" style="font-size: 1rem;">
+              <i class="ri-table-line"></i> Daily Allowance Schedule by Calendar Date
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+              💡 <em>Fridays are excluded by default. Use "+ Duty" button to claim special duty for any Friday or holiday.</em>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" style="font-size: 0.88rem;">
+              <thead>
+                <tr>
+                  <th style="width: 15%;">Date</th>
+                  <th style="width: 12%;">Day</th>
+                  <th style="width: 25%;">Duty Category / Status</th>
+                  <th style="width: 12%; text-align: right;">Rate (৳)</th>
+                  <th style="width: 14%; text-align: right;">Allowance (৳)</th>
+                  <th>Notes / Duty Reason</th>
+                  <th style="width: 12%; text-align: right;">Duty Action</th>
+                </tr>
+              </thead>
+              <tbody id="daDaysTableBody">
+                <!-- Day-by-day rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- DA Rate History Section -->
+          <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h4 style="font-size: 0.95rem; margin: 0; color: var(--text-muted);">
+                <i class="ri-history-line"></i> Daily Allowance Rate Configuration History
+              </h4>
+              <button class="btn btn-secondary btn-sm" onclick="DAManager.openChangeRateModal()">
+                <i class="ri-edit-line"></i> Update Rate
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" style="font-size: 0.82rem;">
+                <thead>
+                  <tr>
+                    <th style="width: 5%;">#</th>
+                    <th style="width: 18%;">Allowance Rate</th>
+                    <th style="width: 18%;">Effective From</th>
+                    <th style="width: 18%;">Changed Date</th>
+                    <th style="width: 15%;">Changed By</th>
+                    <th>Reason / Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="daRateHistoryTableBody">
+                  <!-- Rate history rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
         </div>
       </div>
 
@@ -2384,6 +2619,16 @@
               <span>📦 Items & Pricing</span>
               <input type="checkbox" id="pubModule_itemTab" onchange="handleTogglePublicModule('itemTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
+
+            <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
+              <span>🍽️ DA Bill (Daily Allowance)</span>
+              <input type="checkbox" id="pubModule_daBillTab" onchange="handleTogglePublicModule('daBillTab', this.checked)" style="width: 18px; height: 18px;">
+            </label>
+
+            <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
+              <span>💳 Invoice Payment History</span>
+              <input type="checkbox" id="pubModule_paymentHistoryTab" onchange="handleTogglePublicModule('paymentHistoryTab', this.checked)" style="width: 18px; height: 18px;">
+            </label>
           </div>
         </div>
 
@@ -2401,19 +2646,195 @@
     </div>
   </div>
 
+  <!-- MODAL: CHANGE DA RATE -->
+  <div class="modal-overlay" id="daRateChangeModal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3>Change Daily Allowance (DA) Rate</h3>
+        <button class="btn-icon" onclick="closeModal('daRateChangeModal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="daRateChangeForm" onsubmit="DAManager.handleSaveDARateSubmit(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Current Active Rate (৳ / Day)</label>
+            <input type="text" class="form-control" id="daModalCurrentRate" readonly disabled style="font-weight: 700; color: var(--text-muted); background: rgba(255,255,255,0.05);">
+          </div>
+          <div class="form-group">
+            <label for="daModalNewRate">New Daily Allowance Rate (৳ / Day) *</label>
+            <input type="number" step="1" class="form-control" id="daModalNewRate" required placeholder="120" style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">
+          </div>
+          <div class="form-group">
+            <label for="daModalEffDate">Effective Date *</label>
+            <input type="date" class="form-control" id="daModalEffDate" required>
+          </div>
+          <div class="form-group">
+            <label for="daModalNote">Reason / Office Circular Reference</label>
+            <input type="text" class="form-control" id="daModalNote" placeholder="e.g. Revised DA as per management circular">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('daRateChangeModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="ri-check-line"></i> Save New DA Rate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD DA OFFICE PAYMENT -->
+  <div class="modal-overlay" id="daOfficePaymentModal">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3>Record Office DA Reimbursement</h3>
+        <button class="btn-icon" onclick="closeModal('daOfficePaymentModal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="daOfficePaymentForm" onsubmit="DAManager.handleSaveOfficePaymentSubmit(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="daPayModalMonth">Billing Month *</label>
+              <input type="text" class="form-control" id="daPayModalMonth" readonly style="font-weight: 700; background: rgba(255,255,255,0.05);">
+            </div>
+            <div class="form-group">
+              <label for="daPayModalDate">Payment / Receipt Date *</label>
+              <input type="date" class="form-control" id="daPayModalDate" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="daPayModalAmount">Reimbursement Amount Received (৳) *</label>
+            <input type="number" step="0.01" class="form-control" id="daPayModalAmount" required placeholder="0.00" style="font-weight: 800; font-size: 1.15rem; color: var(--success);">
+          </div>
+          <div class="form-group">
+            <label for="daPayModalMethod">Payment Method / Channel</label>
+            <select class="form-select" id="daPayModalMethod">
+              <option value="Bank Transfer">Bank Transfer / Deposit</option>
+              <option value="Cash">Cash in Hand</option>
+              <option value="bKash / Nagad">bKash / Nagad</option>
+              <option value="Cheque">Office Cheque</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="daPayModalRemark">Office Voucher / Memo Reference</label>
+            <input type="text" class="form-control" id="daPayModalRemark" placeholder="e.g. Accounts Voucher #1029, November DA Paid">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('daOfficePaymentModal')">Cancel</button>
+          <button type="submit" class="btn btn-success"><i class="ri-check-line"></i> Save Office Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD SPECIAL DUTY DATE -->
+  <div class="modal-overlay" id="daSpecialDutyModal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3>Add Special Duty Day (Friday / Holiday)</h3>
+        <button class="btn-icon" onclick="closeModal('daSpecialDutyModal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="daSpecialDutyForm" onsubmit="DAManager.handleSaveSpecialDutySubmit(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="daSpecialDate">Select Special Duty Date *</label>
+            <input type="date" class="form-control" id="daSpecialDate" required>
+          </div>
+          <div class="form-group">
+            <label for="daSpecialRate">Daily Allowance Amount (৳) *</label>
+            <input type="number" step="1" class="form-control" id="daSpecialRate" required placeholder="120" style="font-weight: 700;">
+          </div>
+          <div class="form-group">
+            <label for="daSpecialRemark">Duty Reason / Customer Visited *</label>
+            <input type="text" class="form-control" id="daSpecialRemark" required placeholder="e.g. Friday emergency delivery, client visit">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('daSpecialDutyModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="ri-check-line"></i> Save Special Duty</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PRINT DA CLAIM SHEET VOUCHER -->
+  <div class="modal-overlay" id="daVoucherModal">
+    <div class="modal-card" style="max-width: 900px; width: 95%;">
+      <div class="modal-header">
+        <h3>Formal Daily Allowance (DA) Claim Sheet</h3>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button class="btn btn-primary btn-sm" onclick="window.print()">
+            <i class="ri-printer-line"></i> Print Voucher
+          </button>
+          <button class="btn-icon" onclick="closeModal('daVoucherModal')"><i class="ri-close-line"></i></button>
+        </div>
+      </div>
+      <div class="modal-body" id="daVoucherModalBody" style="background: white; padding: 0;">
+        <!-- Dynamically rendered -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('daVoucherModal')">Close Window</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD CONVEYANCE OFFICE PAYMENT -->
+  <div class="modal-overlay" id="convOfficePaymentModal">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3>Record Office Conveyance Reimbursement</h3>
+        <button class="btn-icon" onclick="closeModal('convOfficePaymentModal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="convOfficePaymentForm" onsubmit="ConveyanceManager.handleSaveOfficePaymentSubmit(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="convPayModalMonth">Billing Month *</label>
+              <input type="text" class="form-control" id="convPayModalMonth" readonly style="font-weight: 700; background: rgba(255,255,255,0.05);">
+            </div>
+            <div class="form-group">
+              <label for="convPayModalDate">Payment / Receipt Date *</label>
+              <input type="date" class="form-control" id="convPayModalDate" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="convPayModalAmount">Reimbursement Amount Received (৳) *</label>
+            <input type="number" step="0.01" class="form-control" id="convPayModalAmount" required placeholder="0.00" style="font-weight: 800; font-size: 1.15rem; color: var(--success);">
+          </div>
+          <div class="form-group">
+            <label for="convPayModalMethod">Payment Method / Channel</label>
+            <select class="form-select" id="convPayModalMethod">
+              <option value="Bank Transfer">Bank Transfer / Deposit</option>
+              <option value="Cash">Cash in Hand</option>
+              <option value="bKash / Nagad">bKash / Nagad</option>
+              <option value="Cheque">Office Cheque</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="convPayModalRemark">Office Voucher / Memo Reference</label>
+            <input type="text" class="form-control" id="convPayModalRemark" placeholder="e.g. Accounts Voucher #8821, Conveyance Settled">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('convOfficePaymentModal')">Cancel</button>
+          <button type="submit" class="btn btn-success"><i class="ri-check-line"></i> Save Conveyance Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script src="js/html2pdf.bundle.min.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/customers.js"></script>
-  <script src="js/items.js"></script>
-  <script src="js/daybook.js"></script>
-  <script src="js/conveyance.js"></script>
-  <script src="js/reports.js"></script>
-  <script src="js/ledger.js"></script>
-  <script src="js/master_input.js"></script>
-  <script src="js/invoices.js"></script>
-  <script src="js/cash_clearance.js"></script>
-  <script src="js/pwa.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/storage.js?v=20261124_02"></script>
+  <script src="js/customers.js?v=20261124_02"></script>
+  <script src="js/items.js?v=20261124_02"></script>
+  <script src="js/daybook.js?v=20261124_02"></script>
+  <script src="js/conveyance.js?v=20261124_02"></script>
+  <script src="js/da_bill.js?v=20261124_02"></script>
+  <script src="js/reports.js?v=20261124_02"></script>
+  <script src="js/ledger.js?v=20261124_02"></script>
+  <script src="js/master_input.js?v=20261124_02"></script>
+  <script src="js/invoices.js?v=20261124_02"></script>
+  <script src="js/cash_clearance.js?v=20261124_02"></script>
+  <script src="js/pwa.js?v=20261124_02"></script>
+  <script src="js/app.js?v=20261124_02"></script>
 </body>
 </html>
