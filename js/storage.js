@@ -12,6 +12,10 @@ const STORAGE_KEYS = {
   DAYBOOK: 'jago_daybook_v1',
   CONVEYANCE: 'jago_conveyance_v1',
   CONVEYANCE_LOCATIONS: 'jago_conveyance_locations_v1',
+  DA_CONFIG: 'jago_da_config_v1',
+  DA_OVERRIDES: 'jago_da_overrides_v1',
+  DA_PAYMENTS: 'jago_da_payments_v1',
+  CONVEYANCE_PAYMENTS: 'jago_conveyance_payments_v1',
   THEME: 'jago_theme_v1'
 };
 
@@ -1605,7 +1609,11 @@ const Storage = {
         openingBalanceLogs: this.get(STORAGE_KEYS.OPENING_BALANCE_LOGS, []),
         daybook: this.get(STORAGE_KEYS.DAYBOOK, []),
         conveyance: this.get(STORAGE_KEYS.CONVEYANCE, []),
-        conveyanceLocations: this.get(STORAGE_KEYS.CONVEYANCE_LOCATIONS, [])
+        conveyanceLocations: this.get(STORAGE_KEYS.CONVEYANCE_LOCATIONS, []),
+        daConfig: this.get(STORAGE_KEYS.DA_CONFIG, { currentRate: 120, effectiveDate: '2026-01-01', rateHistory: [] }),
+        daOverrides: this.get(STORAGE_KEYS.DA_OVERRIDES, {}),
+        daPayments: this.get(STORAGE_KEYS.DA_PAYMENTS, []),
+        conveyancePayments: this.get(STORAGE_KEYS.CONVEYANCE_PAYMENTS, [])
       };
       localStorage.setItem('jago_lifetime_backup_v1', JSON.stringify(snapshot));
       this.saveToDesktopDiskFile(snapshot);
@@ -1664,6 +1672,20 @@ const Storage = {
           smartMergeTable(STORAGE_KEYS.DAYBOOK, data.daybook);
           smartMergeTable(STORAGE_KEYS.CONVEYANCE, data.conveyance);
           smartMergeTable(STORAGE_KEYS.CONVEYANCE_LOCATIONS, data.conveyanceLocations);
+          if (data.daConfig && typeof data.daConfig === 'object') {
+            const currentCfg = Storage.get(STORAGE_KEYS.DA_CONFIG, null);
+            if (!currentCfg || (data.daConfig.currentRate && currentCfg.currentRate !== data.daConfig.currentRate)) {
+              localStorage.setItem(STORAGE_KEYS.DA_CONFIG, JSON.stringify(data.daConfig));
+              hasChanges = true;
+            }
+          }
+          if (data.daOverrides && typeof data.daOverrides === 'object') {
+            const currentOvr = Storage.get(STORAGE_KEYS.DA_OVERRIDES, {});
+            const mergedOvr = { ...currentOvr, ...data.daOverrides };
+            localStorage.setItem(STORAGE_KEYS.DA_OVERRIDES, JSON.stringify(mergedOvr));
+          }
+          smartMergeTable(STORAGE_KEYS.DA_PAYMENTS, data.daPayments);
+          smartMergeTable(STORAGE_KEYS.CONVEYANCE_PAYMENTS, data.conveyancePayments);
           if (Array.isArray(data.users) && data.users.length > 0) {
             smartMergeTable(STORAGE_KEYS.USERS, data.users);
           }
@@ -1714,7 +1736,11 @@ const Storage = {
         openingBalanceLogs: this.get(STORAGE_KEYS.OPENING_BALANCE_LOGS, []),
         daybook: this.get(STORAGE_KEYS.DAYBOOK, []),
         conveyance: this.get(STORAGE_KEYS.CONVEYANCE, []),
-        conveyanceLocations: this.get(STORAGE_KEYS.CONVEYANCE_LOCATIONS, [])
+        conveyanceLocations: this.get(STORAGE_KEYS.CONVEYANCE_LOCATIONS, []),
+        daConfig: this.get(STORAGE_KEYS.DA_CONFIG, { currentRate: 120, effectiveDate: '2026-01-01', rateHistory: [] }),
+        daOverrides: this.get(STORAGE_KEYS.DA_OVERRIDES, {}),
+        daPayments: this.get(STORAGE_KEYS.DA_PAYMENTS, []),
+        conveyancePayments: this.get(STORAGE_KEYS.CONVEYANCE_PAYMENTS, [])
       };
       await fetch(url, {
         method: 'POST',
@@ -1847,7 +1873,11 @@ async function exportAppData() {
     openingBalanceLogs: Storage.get(STORAGE_KEYS.OPENING_BALANCE_LOGS, []),
     daybook: Storage.get(STORAGE_KEYS.DAYBOOK, []),
     conveyance: Storage.get(STORAGE_KEYS.CONVEYANCE, []),
-    conveyanceLocations: Storage.get(STORAGE_KEYS.CONVEYANCE_LOCATIONS, [])
+    conveyanceLocations: Storage.get(STORAGE_KEYS.CONVEYANCE_LOCATIONS, []),
+    daConfig: Storage.get(STORAGE_KEYS.DA_CONFIG, { currentRate: 120, effectiveDate: '2026-01-01', rateHistory: [] }),
+    daOverrides: Storage.get(STORAGE_KEYS.DA_OVERRIDES, {}),
+    daPayments: Storage.get(STORAGE_KEYS.DA_PAYMENTS, []),
+    conveyancePayments: Storage.get(STORAGE_KEYS.CONVEYANCE_PAYMENTS, [])
   };
   
   const jsonStr = JSON.stringify(data, null, 2);
@@ -1929,6 +1959,10 @@ function importAppData(jsonFile, syncMode = 'overwrite', callback) {
         if (Array.isArray(data.daybook)) Storage.set(STORAGE_KEYS.DAYBOOK, tagWithUser(data.daybook));
         if (Array.isArray(data.conveyance)) Storage.set(STORAGE_KEYS.CONVEYANCE, tagWithUser(data.conveyance));
         if (Array.isArray(data.conveyanceLocations)) Storage.set(STORAGE_KEYS.CONVEYANCE_LOCATIONS, data.conveyanceLocations);
+        if (data.daConfig && typeof data.daConfig === 'object') Storage.set(STORAGE_KEYS.DA_CONFIG, data.daConfig);
+        if (data.daOverrides && typeof data.daOverrides === 'object') Storage.set(STORAGE_KEYS.DA_OVERRIDES, data.daOverrides);
+        if (Array.isArray(data.daPayments)) Storage.set(STORAGE_KEYS.DA_PAYMENTS, data.daPayments);
+        if (Array.isArray(data.conveyancePayments)) Storage.set(STORAGE_KEYS.CONVEYANCE_PAYMENTS, data.conveyancePayments);
       } else {
         const mergeArraysById = (existingKey, incomingArr) => {
           if (!Array.isArray(incomingArr)) return;
@@ -1954,6 +1988,18 @@ function importAppData(jsonFile, syncMode = 'overwrite', callback) {
         if (Array.isArray(data.conveyanceLocations)) {
           data.conveyanceLocations.forEach(loc => Storage.saveConveyanceLocation(loc));
         }
+
+        if (data.daConfig && typeof data.daConfig === 'object') {
+          const cur = Storage.get(STORAGE_KEYS.DA_CONFIG, null);
+          if (!cur) Storage.set(STORAGE_KEYS.DA_CONFIG, data.daConfig);
+        }
+        if (data.daOverrides && typeof data.daOverrides === 'object') {
+          const cur = Storage.get(STORAGE_KEYS.DA_OVERRIDES, {});
+          Storage.set(STORAGE_KEYS.DA_OVERRIDES, { ...cur, ...data.daOverrides });
+        }
+        mergeArraysById(STORAGE_KEYS.DA_PAYMENTS, data.daPayments);
+        mergeArraysById(STORAGE_KEYS.CONVEYANCE_PAYMENTS, data.conveyancePayments);
+
       }
 
       Storage.autoSaveLifetimeBackup();

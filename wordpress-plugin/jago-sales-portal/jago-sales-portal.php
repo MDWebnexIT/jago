@@ -66,6 +66,7 @@ class Jago_Sales_Portal_Plugin {
         wp_enqueue_script('jago-items', JAGO_PORTAL_URL . 'js/items.js', array(), '1.0.0', true);
         wp_enqueue_script('jago-daybook', JAGO_PORTAL_URL . 'js/daybook.js', array(), '1.0.0', true);
         wp_enqueue_script('jago-conveyance', JAGO_PORTAL_URL . 'js/conveyance.js', array(), '1.0.0', true);
+        wp_enqueue_script('jago-da-bill', JAGO_PORTAL_URL . 'js/da_bill.js', array(), '1.0.0', true);
         wp_enqueue_script('jago-reports', JAGO_PORTAL_URL . 'js/reports.js', array(), '1.0.0', true);
         wp_enqueue_script('jago-invoices', JAGO_PORTAL_URL . 'js/invoices.js', array(), '1.0.0', true);
         wp_enqueue_script('jago-ledger', JAGO_PORTAL_URL . 'js/ledger.js', array(), '1.0.0', true);

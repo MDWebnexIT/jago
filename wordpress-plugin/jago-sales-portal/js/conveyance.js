@@ -180,20 +180,164 @@ const ConveyanceManager = {
     `).join('');
   },
 
+  // Office Payment & Reimbursement Tracking
+  getConveyancePayments() {
+    return Storage.get(STORAGE_KEYS.CONVEYANCE_PAYMENTS, []);
+  },
+
+  logConveyancePayment(paymentData) {
+    const payments = this.getConveyancePayments();
+    const monthSelect = document.getElementById('convReportMonthSelect');
+    const activeMonth = monthSelect ? monthSelect.value : new Date().toISOString().slice(0, 7);
+
+    const newPayment = {
+      id: 'convpay-' + Math.random().toString(36).substr(2, 9),
+      month: paymentData.month || activeMonth,
+      paymentDate: paymentData.paymentDate || new Date().toISOString().split('T')[0],
+      amount: parseFloat(paymentData.amount) || 0,
+      method: paymentData.method || 'Bank Transfer',
+      remark: paymentData.remark ? paymentData.remark.trim() : 'Conveyance Office Reimbursement',
+      createdAt: new Date().toISOString()
+    };
+
+    payments.unshift(newPayment);
+    Storage.set(STORAGE_KEYS.CONVEYANCE_PAYMENTS, payments);
+    Storage.autoSaveLifetimeBackup();
+    Storage.pushToPhpServer();
+
+    this.renderConveyanceReport();
+    return newPayment;
+  },
+
+  deleteConveyancePayment(id) {
+    if (!confirm('Are you sure you want to delete this conveyance payment entry?')) return;
+    let payments = this.getConveyancePayments();
+    payments = payments.filter(p => p.id !== id);
+    Storage.set(STORAGE_KEYS.CONVEYANCE_PAYMENTS, payments);
+    Storage.autoSaveLifetimeBackup();
+    Storage.pushToPhpServer();
+
+    this.renderConveyanceReport();
+  },
+
+  populateConvMonthDropdown() {
+    const select = document.getElementById('convReportMonthSelect');
+    if (!select) return;
+
+    if (select.children.length === 0) {
+      const months = [];
+      const now = new Date();
+      for (let i = -6; i <= 3; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+        months.push({ val, label });
+      }
+
+      const curVal = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      select.innerHTML = months.map(m => `
+        <option value="${m.val}" ${m.val === curVal ? 'selected' : ''}>
+          ${m.label}
+        </option>
+      `).join('');
+    }
+  },
+
+  openOfficePaymentModal() {
+    this.populateConvMonthDropdown();
+    const monthSelect = document.getElementById('convReportMonthSelect');
+    const activeMonth = monthSelect ? monthSelect.value : new Date().toISOString().slice(0, 7);
+
+    // Get current month due
+    const logs = this.getConveyanceLogs().filter(l => l.date && l.date.startsWith(activeMonth));
+    let totalBill = 0;
+    logs.forEach(l => totalBill += (parseFloat(l.amount) || 0));
+
+    const payments = this.getConveyancePayments().filter(p => p.month === activeMonth);
+    let paid = 0;
+    payments.forEach(p => paid += (parseFloat(p.amount) || 0));
+    const due = Math.max(0, totalBill - paid);
+
+    const monthInput = document.getElementById('convPayModalMonth');
+    const amountInput = document.getElementById('convPayModalAmount');
+    const dateInput = document.getElementById('convPayModalDate');
+    const remarkInput = document.getElementById('convPayModalRemark');
+
+    if (monthInput) monthInput.value = activeMonth;
+    if (amountInput) amountInput.value = due > 0 ? due.toFixed(2) : totalBill.toFixed(2);
+    if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+    if (remarkInput) remarkInput.value = `Conveyance Reimbursement for ${activeMonth}`;
+
+    openModal('convOfficePaymentModal');
+  },
+
+  handleSaveOfficePaymentSubmit(e) {
+    if (e) e.preventDefault();
+    const month = document.getElementById('convPayModalMonth')?.value;
+    const amount = parseFloat(document.getElementById('convPayModalAmount')?.value) || 0;
+    const paymentDate = document.getElementById('convPayModalDate')?.value || new Date().toISOString().split('T')[0];
+    const method = document.getElementById('convPayModalMethod')?.value || 'Bank Transfer';
+    const remark = document.getElementById('convPayModalRemark')?.value || '';
+
+    if (amount <= 0) {
+      alert('Please enter a valid reimbursement amount received from office.');
+      return;
+    }
+
+    this.logConveyancePayment({ month, paymentDate, amount, method, remark });
+    closeModal('convOfficePaymentModal');
+    alert(`✓ Conveyance reimbursement of ${formatBDT(amount)} recorded for ${month} successfully!`);
+  },
+
+  markFullMonthSettled() {
+    this.populateConvMonthDropdown();
+    const monthSelect = document.getElementById('convReportMonthSelect');
+    const activeMonth = monthSelect ? monthSelect.value : new Date().toISOString().slice(0, 7);
+
+    const logs = this.getConveyanceLogs().filter(l => l.date && l.date.startsWith(activeMonth));
+    let totalBill = 0;
+    logs.forEach(l => totalBill += (parseFloat(l.amount) || 0));
+
+    const payments = this.getConveyancePayments().filter(p => p.month === activeMonth);
+    let paid = 0;
+    payments.forEach(p => paid += (parseFloat(p.amount) || 0));
+    const due = Math.max(0, totalBill - paid);
+
+    if (due <= 0) {
+      alert(`Conveyance bill for this month (${activeMonth}) is already completely settled!`);
+      return;
+    }
+
+    if (confirm(`Confirm marking full conveyance bill of ${formatBDT(due)} for ${activeMonth} as settled by office?`)) {
+      this.logConveyancePayment({
+        month: activeMonth,
+        paymentDate: new Date().toISOString().split('T')[0],
+        amount: due,
+        method: 'Bank Transfer',
+        remark: 'Full month conveyance settlement from office'
+      });
+      alert(`✓ Full conveyance bill of ${formatBDT(due)} marked as settled by office!`);
+    }
+  },
+
   // Tab 9 Dedicated Report View Filter Handler
   onReportFilterModeChange() {
     const modeSelect = document.getElementById('convReportFilterMode');
+    const monthGroup = document.getElementById('convMonthGroup');
     const fromGroup = document.getElementById('convFromDateGroup');
     const toGroup = document.getElementById('convToDateGroup');
     const fromInput = document.getElementById('convFromDate');
     const toInput = document.getElementById('convToDate');
 
-    if (modeSelect && fromGroup && toGroup) {
+    if (modeSelect) {
       const mode = modeSelect.value;
-      if (mode === 'dateRange') {
-        fromGroup.style.display = 'block';
-        toGroup.style.display = 'block';
+      if (monthGroup) monthGroup.style.display = (mode === 'month') ? 'block' : 'none';
+      if (fromGroup) fromGroup.style.display = (mode === 'dateRange') ? 'block' : 'none';
+      if (toGroup) toGroup.style.display = (mode === 'dateRange') ? 'block' : 'none';
 
+      if (mode === 'month') {
+        this.populateConvMonthDropdown();
+      } else if (mode === 'dateRange') {
         if (fromInput && !fromInput.value) {
           const now = new Date();
           const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
@@ -203,9 +347,6 @@ const ConveyanceManager = {
           const todayStr = new Date().toISOString().split('T')[0];
           toInput.value = todayStr;
         }
-      } else {
-        fromGroup.style.display = 'none';
-        toGroup.style.display = 'none';
       }
     }
     this.renderConveyanceReport();
@@ -219,7 +360,7 @@ const ConveyanceManager = {
     logs.sort((a, b) => b.date.localeCompare(a.date));
 
     const modeSelect = document.getElementById('convReportFilterMode');
-    const mode = modeSelect ? modeSelect.value : 'all';
+    const mode = modeSelect ? modeSelect.value : 'month';
 
     const headerDate = document.getElementById('selectedDateInput')?.value || new Date().toISOString().split('T')[0];
     const fromDate = document.getElementById('convFromDate')?.value || '';
@@ -227,8 +368,13 @@ const ConveyanceManager = {
     const transportFilter = document.getElementById('convTransportFilter')?.value || '';
     const searchKeyword = document.getElementById('convSearchInput')?.value.toLowerCase().trim() || '';
 
-    // 1. Date Filtering
-    if (mode === 'selectedDate' && headerDate) {
+    // 1. Date / Month Filtering
+    if (mode === 'month') {
+      this.populateConvMonthDropdown();
+      const monthSelect = document.getElementById('convReportMonthSelect');
+      const selMonth = monthSelect ? monthSelect.value : new Date().toISOString().slice(0, 7);
+      logs = logs.filter(l => l.date && l.date.startsWith(selMonth));
+    } else if (mode === 'selectedDate' && headerDate) {
       logs = logs.filter(l => l.date === headerDate);
     } else if (mode === 'dateRange') {
       if (fromDate) logs = logs.filter(l => l.date >= fromDate);
@@ -292,6 +438,61 @@ const ConveyanceManager = {
     if (busOtherElem) busOtherElem.innerText = formatBDT(busOtherSum);
     if (footerTotalElem) footerTotalElem.innerText = formatBDT(totalBill);
     if (footerTotalWordsElem) footerTotalWordsElem.innerHTML = `<strong>Amount in Words:</strong> ${numberToWordsBDT(totalBill)}`;
+
+    // Office Reimbursement Metrics
+    const monthSelect = document.getElementById('convReportMonthSelect');
+    const activeMonth = monthSelect ? monthSelect.value : new Date().toISOString().slice(0, 7);
+    const convPayments = this.getConveyancePayments().filter(p => p.month === activeMonth);
+
+    let officePaid = 0;
+    let lastPaidDate = null;
+    convPayments.forEach(p => {
+      officePaid += (parseFloat(p.amount) || 0);
+      if (!lastPaidDate || p.paymentDate > lastPaidDate) {
+        lastPaidDate = p.paymentDate;
+      }
+    });
+
+    const dueFromOffice = Math.max(0, totalBill - officePaid);
+
+    const paidElem = document.getElementById('convMetricOfficePaid');
+    const lastPaidElem = document.getElementById('convMetricLastPaidDate');
+    const dueElem = document.getElementById('convMetricDueFromOffice');
+
+    if (paidElem) paidElem.innerText = formatBDT(officePaid);
+    if (lastPaidElem) {
+      lastPaidElem.innerText = lastPaidDate ? `Last Paid: ${formatDate(lastPaidDate)}` : 'No payment recorded yet';
+    }
+    if (dueElem) {
+      dueElem.innerText = formatBDT(dueFromOffice);
+      dueElem.style.color = dueFromOffice > 0 ? 'var(--danger)' : 'var(--success)';
+    }
+
+    // Render Office Payments List inside Settlement card
+    const paymentsListElem = document.getElementById('convOfficePaymentsContainer');
+    if (paymentsListElem) {
+      if (convPayments.length === 0) {
+        paymentsListElem.innerHTML = `
+          <div style="font-size: 0.82rem; color: var(--text-muted); font-style: italic; padding: 0.5rem 0;">
+            No office reimbursement payments recorded for ${activeMonth} yet.
+          </div>
+        `;
+      } else {
+        paymentsListElem.innerHTML = convPayments.map(p => `
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; border-bottom: 1px dashed rgba(255,255,255,0.08); font-size: 0.84rem;">
+            <div>
+              <span style="font-weight: 700; color: var(--success); margin-right: 0.4rem;">+${formatBDT(p.amount)}</span>
+              <span style="color: var(--text-muted); margin-right: 0.4rem;">(${p.method})</span>
+              <span style="font-weight: 600; color: var(--text-main);">${formatDate(p.paymentDate)}</span>
+              ${p.remark ? `<span style="color: #94a3b8; font-style: italic; margin-left: 0.3rem;">- ${p.remark}</span>` : ''}
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="ConveyanceManager.deleteConveyancePayment('${p.id}')" style="padding: 0.15rem 0.4rem; font-size: 0.72rem;" title="Delete this payment entry">
+              <i class="ri-delete-bin-line"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+    }
 
     // Render Master Detailed Trip Log Table Body
     if (logs.length === 0) {
@@ -542,7 +743,11 @@ const ConveyanceManager = {
     const toDate = document.getElementById('convToDate')?.value || '';
 
     let periodLabel = `All Recorded Dates Cumulative Report`;
-    if (mode === 'dateRange') {
+    if (mode === 'month') {
+      const monthSelect = document.getElementById('convReportMonthSelect');
+      const activeMonth = monthSelect ? monthSelect.value : new Date().toISOString().slice(0, 7);
+      periodLabel = `Month: ${activeMonth}`;
+    } else if (mode === 'dateRange') {
       periodLabel = `Period: ${fromDate ? formatDate(fromDate) : 'Start'} to ${toDate ? formatDate(toDate) : 'Present'}`;
     } else if (mode === 'selectedDate') {
       periodLabel = `Single Day (${formatDate(headerDate)})`;
@@ -550,6 +755,20 @@ const ConveyanceManager = {
 
     let grandTotal = 0;
     logs.forEach(l => grandTotal += (parseFloat(l.amount) || 0));
+
+    // Get office reimbursement for this month/period
+    const monthSelect = document.getElementById('convReportMonthSelect');
+    const activeMonth = monthSelect ? monthSelect.value : new Date().toISOString().slice(0, 7);
+    const convPayments = this.getConveyancePayments().filter(p => p.month === activeMonth);
+    let officePaid = 0;
+    let lastPaidDate = null;
+    convPayments.forEach(p => {
+      officePaid += (parseFloat(p.amount) || 0);
+      if (!lastPaidDate || p.paymentDate > lastPaidDate) {
+        lastPaidDate = p.paymentDate;
+      }
+    });
+    const dueFromOffice = Math.max(0, grandTotal - officePaid);
 
     // Group logs by date (chronological order ascending for formal report: 01 Sep -> 02 Sep -> 03 Sep...)
     const dateMap = {};
@@ -674,6 +893,19 @@ const ConveyanceManager = {
           </div>
           <div style="margin-top: 0.5rem; text-align: right; color: #e2e8f0; font-size: 0.92rem; border-top: 1px dashed rgba(255,255,255,0.25); padding-top: 0.5rem;">
             <strong style="color: #38bdf8;">Amount in Words:</strong> ${numberToWordsBDT(grandTotal)}
+          </div>
+        </div>
+
+        <!-- Office Settlement Status Box -->
+        <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+          <div>
+            <span style="font-size: 0.78rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Reimbursement from Office:</span><br>
+            <strong style="color: #059669; font-size: 1.05rem;">${formatBDT(officePaid)}</strong>
+            <span style="font-size: 0.78rem; color: #64748b; margin-left: 0.3rem;">(${lastPaidDate ? 'Last Paid: ' + formatDate(lastPaidDate) : 'No payment logged yet'})</span>
+          </div>
+          <div style="text-align: right;">
+            <span style="font-size: 0.78rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Balance Due from Office:</span><br>
+            <strong style="color: ${dueFromOffice > 0 ? '#dc2626' : '#059669'}; font-size: 1.2rem;">${formatBDT(dueFromOffice)}</strong>
           </div>
         </div>
 

@@ -22,6 +22,10 @@ document.addEventListener('DOMContentLoaded', () => {
     MasterInputManager.addMasterOrderRow();
   }
 
+  if (typeof DAManager !== 'undefined') {
+    DAManager.init();
+  }
+
   refreshCurrentTabContent();
   updateDashboardMetrics();
 });
@@ -185,6 +189,11 @@ function refreshCurrentTabContent() {
     case 'conveyanceReportTab':
       if (typeof ConveyanceManager.renderConveyanceReport === 'function') {
         ConveyanceManager.renderConveyanceReport();
+      }
+      break;
+    case 'daBillTab':
+      if (typeof DAManager !== 'undefined') {
+        DAManager.renderDABillTab();
       }
       break;
     case 'reportTab':
@@ -874,6 +883,12 @@ function downloadCurrentTabPDF() {
     downloadElementAsPDF('paymentHistoryTab', `Jago_Invoice_Payment_History_${dateVal}.pdf`);
   } else if (tabId === 'conveyanceReportTab') {
     downloadElementAsPDF('conveyanceDayWiseReportContainer', `Jago_Conveyance_Report_${dateVal}.pdf`);
+  } else if (tabId === 'daBillTab') {
+    if (typeof DAManager !== 'undefined') {
+      DAManager.downloadDAPDF();
+    } else {
+      downloadElementAsPDF('daBillTab', `Jago_DA_Bill_${dateVal}.pdf`);
+    }
   } else {
     downloadElementAsPDF(activeTab, `Jago_${tabId}_${dateVal}.pdf`);
   }
