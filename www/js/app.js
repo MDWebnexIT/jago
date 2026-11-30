@@ -767,7 +767,17 @@ function downloadElementAsPDF(elementOrId, defaultFilename = 'Jago_Document.pdf'
   const pdfWrapper = document.createElement('div');
   pdfWrapper.style.cssText = 'background:#ffffff !important; color:#0f172a !important; padding:15px; font-family: system-ui, -apple-system, sans-serif; width:800px; max-width:800px; margin:0 auto; box-sizing:border-box;';
 
-  // Style all nested tables inside clone
+  // Style all nested tables & containers inside clone
+  clone.querySelectorAll('.table-responsive').forEach(wrap => {
+    wrap.style.overflow = 'visible';
+    wrap.style.maxHeight = 'none';
+  });
+  clone.querySelectorAll('.card').forEach(c => {
+    c.style.background = '#ffffff';
+    c.style.color = '#0f172a';
+    c.style.border = '1px solid #e2e8f0';
+    c.style.boxShadow = 'none';
+  });
   clone.querySelectorAll('table').forEach(tbl => {
     tbl.style.width = '100%';
     tbl.style.borderCollapse = 'collapse';
@@ -865,6 +875,20 @@ function downloadElementAsPDF(elementOrId, defaultFilename = 'Jago_Document.pdf'
     if (document.body.contains(hiddenContainer)) document.body.removeChild(hiddenContainer);
     loadingToast.style.display = 'none';
   }
+}
+
+// Handle clean modal-only printing when a modal is open
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeprint', () => {
+    if (document.querySelector('.modal-overlay.active')) {
+      document.body.classList.add('printing-modal');
+    } else {
+      document.body.classList.remove('printing-modal');
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('printing-modal');
+  });
 }
 
 function downloadCurrentTabPDF() {

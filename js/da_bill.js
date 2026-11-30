@@ -1129,23 +1129,15 @@ const DAManager = {
 
   downloadDAPDF() {
     this.openPrintVoucherModal();
+    const sched = this.getSchedule();
+    const periodClean = sched.filterMode === 'month' ? sched.activeMonth : `${sched.startDate}_to_${sched.endDate}`;
+    const filename = `Jago_DA_Bill_Claim_${periodClean}.pdf`;
     setTimeout(() => {
-      const element = document.getElementById('daVoucherModalBody');
-      if (!element) return;
-      const sched = this.getSchedule();
-      const periodClean = sched.filterMode === 'month' ? sched.activeMonth : `${sched.startDate}_to_${sched.endDate}`;
-      const opt = {
-        margin: [10, 10, 10, 10],
-        filename: `Jago_DA_Bill_Claim_${periodClean}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-      if (typeof html2pdf !== 'undefined') {
-        html2pdf().set(opt).from(element).save();
+      if (typeof downloadElementAsPDF === 'function') {
+        downloadElementAsPDF('daVoucherModalBody', filename, 'portrait');
       } else {
         window.print();
       }
-    }, 400);
+    }, 150);
   }
 };

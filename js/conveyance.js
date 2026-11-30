@@ -938,37 +938,7 @@ const ConveyanceManager = {
 
   // Print Conveyance Voucher
   printConveyanceVoucher() {
-    const area = document.getElementById('conveyancePrintableVoucherArea');
-    if (!area) {
-      window.print();
-      return;
-    }
-
-    const printWin = window.open('', '', 'width=900,height=750');
-    printWin.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>Day-Wise Conveyance Claim Report - Jago Corporation PLC</title>
-        <style>
-          body { font-family: system-ui, -apple-system, sans-serif; margin: 20px; color: #1e293b; }
-          table { width: 100%; border-collapse: collapse; }
-          th, td { border: 1px solid #cbd5e1; padding: 6px 10px; }
-          th { background: #0f172a !important; color: white !important; -webkit-print-color-adjust: exact; }
-          @media print {
-            .no-print { display: none !important; }
-          }
-        </style>
-      </head>
-      <body>
-        ${area.outerHTML}
-        <script>
-          window.onload = function() { window.print(); window.close(); }
-        </script>
-      </body>
-      </html>
-    `);
-    printWin.document.close();
+    window.print();
   },
 
   downloadConveyanceReportPDF() {

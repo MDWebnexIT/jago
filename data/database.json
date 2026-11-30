@@ -1,7 +1,7 @@
 {
     "version": "1.0",
     "appName": "Jago Corporation PLC Sales & Marketing Management",
-    "exportDate": "2026-11-23T20:21:15.184Z",
+    "exportDate": "2026-11-30T18:53:12.808Z",
     "users": [
         {
             "userId": "nazmul",
@@ -5908,9 +5908,258 @@
             "amount": 4850,
             "paymentMethod": "Cash",
             "remark": "Bank\/Deposit: For Kacchi 14x350 + vat Total 4850"
+        },
+        {
+            "id": "db-u9akdub5w",
+            "userId": "nazmul",
+            "date": "2026-11-24",
+            "type": "collection",
+            "time": "7:00 PM",
+            "partyName": "Rajdhani electronics",
+            "invoiceNo": "193",
+            "vatInvoiceNo": "",
+            "recipientPerson": "",
+            "items": [],
+            "itemId": "",
+            "itemName": "",
+            "qty": 1,
+            "unitPrice": 0,
+            "amount": 10000,
+            "paymentMethod": "Bank Deposit",
+            "remark": "Bank\/Deposit: Account dpt. Modhumuti 475"
         }
     ],
     "conveyance": [
+        {
+            "id": "conv-g72uvd1ag",
+            "userId": "nazmul",
+            "date": "2026-11-30",
+            "fromLocation": "Bank \/ CRM  (Motijheel)",
+            "toLocation": "Nowabpur",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 40
+        },
+        {
+            "id": "conv-cnji16kps",
+            "userId": "nazmul",
+            "date": "2026-11-30",
+            "fromLocation": "Stadium Market Gulisthan",
+            "toLocation": "Bank \/ CRM  (Motijheel)",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 30
+        },
+        {
+            "id": "conv-72hlnb05u",
+            "userId": "nazmul",
+            "date": "2026-11-30",
+            "fromLocation": "Badda Link Road",
+            "toLocation": "Stadium Market Gulisthan",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 20
+        },
+        {
+            "id": "conv-8v0cst2ug",
+            "userId": "nazmul",
+            "date": "2026-11-30",
+            "fromLocation": "Stadium Market Gulisthan",
+            "toLocation": "Badda Link Road",
+            "transport": "Bus",
+            "purpose": "Sales & Collection Visit",
+            "amount": 20
+        },
+        {
+            "id": "conv-osjbpxdj4",
+            "userId": "nazmul",
+            "date": "2026-11-30",
+            "fromLocation": "Nowabpur",
+            "toLocation": "Stadium Market Gulisthan",
+            "transport": "Bus",
+            "purpose": "Sales & Collection Visit",
+            "amount": 10
+        },
+        {
+            "id": "conv-9r9ahq4jv",
+            "userId": "nazmul",
+            "date": "2026-11-29",
+            "fromLocation": "Polton",
+            "toLocation": "Nowabpur",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 30
+        },
+        {
+            "id": "conv-d3qztv1dy",
+            "userId": "nazmul",
+            "date": "2026-11-29",
+            "fromLocation": "Bank \/ CRM  (Motijheel)",
+            "toLocation": "Polton",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 30
+        },
+        {
+            "id": "conv-wdelgv3cf",
+            "userId": "nazmul",
+            "date": "2026-11-29",
+            "fromLocation": "Nowabpur",
+            "toLocation": "Bank \/ CRM  (Motijheel)",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 40
+        },
+        {
+            "id": "conv-yvykzizfe",
+            "userId": "nazmul",
+            "date": "2026-11-28",
+            "fromLocation": "Bank \/ CRM  (Motijheel)",
+            "toLocation": "Nowabpur",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 40
+        },
+        {
+            "id": "conv-13vmarmci",
+            "userId": "nazmul",
+            "date": "2026-11-28",
+            "fromLocation": "Nowabpur",
+            "toLocation": "Bank \/ CRM  (Motijheel)",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 40
+        },
+        {
+            "id": "conv-eoz52ec84",
+            "userId": "nazmul",
+            "date": "2026-11-26",
+            "fromLocation": "Nowabpur",
+            "toLocation": "Head office (51, Central Road)",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 45
+        },
+        {
+            "id": "conv-dpynvo017",
+            "userId": "nazmul",
+            "date": "2026-11-26",
+            "fromLocation": "Bank \/ CRM  (Motijheel)",
+            "toLocation": "Nowabpur",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 40
+        },
+        {
+            "id": "conv-y7f4eqv5t",
+            "userId": "nazmul",
+            "date": "2026-11-26",
+            "fromLocation": "Nowabpur",
+            "toLocation": "Bank \/ CRM  (Motijheel)",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 40
+        },
+        {
+            "id": "conv-7xebugjwe",
+            "userId": "nazmul",
+            "date": "2026-11-25",
+            "fromLocation": "Head office (51, Central Road)",
+            "toLocation": "Nowabpur",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 40
+        },
+        {
+            "id": "conv-xddg7od33",
+            "userId": "nazmul",
+            "date": "2026-11-25",
+            "fromLocation": "Stadium Market Gulisthan",
+            "toLocation": "Head office (51, Central Road)",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 40
+        },
+        {
+            "id": "conv-ojytrcsae",
+            "userId": "nazmul",
+            "date": "2026-11-25",
+            "fromLocation": "Nowabpur",
+            "toLocation": "Stadium Market Gulisthan",
+            "transport": "Bus",
+            "purpose": "Sales & Collection Visit",
+            "amount": 10
+        },
+        {
+            "id": "conv-lgtwi0g47",
+            "userId": "nazmul",
+            "date": "2026-11-24",
+            "fromLocation": "Bank \/ CRM  (Motijheel)",
+            "toLocation": "Nowabpur",
+            "transport": "Rickshaw",
+            "purpose": "Sales & Collection Visit",
+            "amount": 40
+        },
+        {
+            "id": "conv-1s4cqabu9",
+            "userId": "nazmul",
+            "date": "2026-11-24",
+            "fromLocation": "Mirpur 10 Circle",
+            "toLocation": "Bank \/ CRM  (Motijheel)",
+            "transport": "Metro",
+            "purpose": "Sales & Collection Visit",
+            "amount": 60
+        },
+        {
+            "id": "conv-8logpsxsq",
+            "userId": "nazmul",
+            "date": "2026-11-24",
+            "fromLocation": "bonosri",
+            "toLocation": "Mirpur 10 Circle",
+            "transport": "Bus",
+            "purpose": "Sales & Collection Visit",
+            "amount": 50
+        },
+        {
+            "id": "conv-hf18st34c",
+            "userId": "nazmul",
+            "date": "2026-11-24",
+            "fromLocation": "bonosri",
+            "toLocation": "bonosri",
+            "transport": "Rickshaw",
+            "purpose": "road 5 c block",
+            "amount": 20
+        },
+        {
+            "id": "conv-h1l2n5m4h",
+            "userId": "nazmul",
+            "date": "2026-11-24",
+            "fromLocation": "Badda Link Road",
+            "toLocation": "bonosri",
+            "transport": "Bus",
+            "purpose": "Sales & Collection Visit",
+            "amount": 10
+        },
+        {
+            "id": "conv-017459se7",
+            "userId": "nazmul",
+            "date": "2026-11-24",
+            "fromLocation": "Stadium Market Gulisthan",
+            "toLocation": "Badda Link Road",
+            "transport": "Bus",
+            "purpose": "Sales & Collection Visit",
+            "amount": 20
+        },
+        {
+            "id": "conv-6azqgz4pb",
+            "userId": "nazmul",
+            "date": "2026-11-24",
+            "fromLocation": "Nowabpur",
+            "toLocation": "Stadium Market Gulisthan",
+            "transport": "Bus",
+            "purpose": "Sales & Collection Visit",
+            "amount": 10
+        },
         {
             "id": "conv-3bqizut97",
             "userId": "nazmul",
@@ -8712,14 +8961,21 @@
         "Head office (51, Central Road)",
         "Puran Dhaka",
         "chankharpul",
-        "golapbug"
+        "golapbug",
+        "bonosri"
     ],
     "daConfig": {
         "currentRate": 120,
         "effectiveDate": "2026-01-01",
         "rateHistory": []
     },
-    "daOverrides": [],
+    "daOverrides": {
+        "2026-11-21": {
+            "status": "off",
+            "rate": 0,
+            "remark": "Leave \/ Holiday"
+        }
+    },
     "daPayments": [],
     "conveyancePayments": [
         {
@@ -8749,5 +9005,6 @@
             "remark": "Conveyance Reimbursement for 2026-09",
             "createdAt": "2026-11-23T20:19:06.915Z"
         }
-    ]
+    ],
+    "daLastPaidDate": "2026-11-08"
 }
