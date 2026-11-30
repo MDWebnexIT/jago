@@ -793,21 +793,43 @@ function downloadElementAsPDF(elementOrId, defaultFilename = 'Jago_Document.pdf'
     th.style.color = '#0f172a';
   });
 
+  // Preserve Chart.js canvas visuals by converting to images in the clone
+  const origCanvases = element.querySelectorAll('canvas');
+  const cloneCanvases = clone.querySelectorAll('canvas');
+  origCanvases.forEach((origCanvas, idx) => {
+    if (cloneCanvases[idx]) {
+      try {
+        const img = document.createElement('img');
+        img.src = origCanvas.toDataURL('image/png');
+        img.style.maxWidth = '100%';
+        img.style.height = 'auto';
+        cloneCanvases[idx].parentNode.replaceChild(img, cloneCanvases[idx]);
+      } catch (e) {}
+    }
+  });
+
   pdfWrapper.appendChild(clone);
 
   const hiddenContainer = document.createElement('div');
-  hiddenContainer.style.cssText = 'position:absolute; left:-9999px; top:0; width:830px; background:#ffffff; opacity:1;';
+  hiddenContainer.style.cssText = 'position:fixed; left:0; top:0; width:830px; background:#ffffff; opacity:1; z-index:-9999; pointer-events:none;';
   hiddenContainer.appendChild(pdfWrapper);
   document.body.appendChild(hiddenContainer);
+
+  const contentHeight = pdfWrapper.scrollHeight || 1000;
+  const safeScale = contentHeight > 6000 ? 1 : 1.5;
 
   const opt = {
     margin: [6, 6, 6, 6],
     filename: defaultFilename,
-    image: { type: 'jpeg', quality: 0.98 },
+    image: { type: 'jpeg', quality: 0.95 },
     html2canvas: {
-      scale: 2,
+      scale: safeScale,
       useCORS: true,
       logging: false,
+      scrollX: 0,
+      scrollY: 0,
+      x: 0,
+      y: 0,
       width: 800,
       windowWidth: 800
     },
@@ -822,7 +844,7 @@ function downloadElementAsPDF(elementOrId, defaultFilename = 'Jago_Document.pdf'
         electron.ipcRenderer.invoke('generate-electron-pdf', {
           filename: defaultFilename,
           orientation: orientation,
-          htmlContent: clone.outerHTML
+          htmlContent: pdfWrapper.outerHTML
         }).then(res => {
           if (document.body.contains(hiddenContainer)) document.body.removeChild(hiddenContainer);
           if (res && res.success) {
@@ -835,6 +857,7 @@ function downloadElementAsPDF(elementOrId, defaultFilename = 'Jago_Document.pdf'
           console.warn('Native Electron PDF error:', err);
           if (document.body.contains(hiddenContainer)) document.body.removeChild(hiddenContainer);
           loadingToast.style.display = 'none';
+          window.print();
         });
         return;
       }
@@ -855,6 +878,7 @@ function downloadElementAsPDF(elementOrId, defaultFilename = 'Jago_Document.pdf'
       console.warn('Android PDF export fallback:', err);
       if (document.body.contains(hiddenContainer)) document.body.removeChild(hiddenContainer);
       loadingToast.style.display = 'none';
+      window.print();
     });
     return;
   }
@@ -870,10 +894,15 @@ function downloadElementAsPDF(elementOrId, defaultFilename = 'Jago_Document.pdf'
       console.warn('PDF export fallback:', err);
       if (document.body.contains(hiddenContainer)) document.body.removeChild(hiddenContainer);
       loadingToast.style.display = 'none';
+      if (typeof showToast === 'function') {
+        showToast('Opening browser Save-as-PDF print dialog...', 'info');
+      }
+      window.print();
     });
   } else {
     if (document.body.contains(hiddenContainer)) document.body.removeChild(hiddenContainer);
     loadingToast.style.display = 'none';
+    window.print();
   }
 }
 

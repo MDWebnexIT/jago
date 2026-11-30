@@ -75,7 +75,10 @@ ipcMain.handle('generate-electron-pdf', async (event, { filename, orientation, h
       </html>
     `;
 
-    await pdfWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(fullHtml));
+    const os = require('os');
+    const tmpHtmlPath = path.join(os.tmpdir(), `jago_pdf_${Date.now()}.html`);
+    fs.writeFileSync(tmpHtmlPath, fullHtml, 'utf8');
+    await pdfWin.loadFile(tmpHtmlPath);
 
     const pdfBuffer = await pdfWin.webContents.printToPDF({
       printBackground: true,
@@ -85,6 +88,7 @@ ipcMain.handle('generate-electron-pdf', async (event, { filename, orientation, h
     });
 
     pdfWin.close();
+    try { fs.unlinkSync(tmpHtmlPath); } catch (e) {}
 
     const { filePath } = await dialog.showSaveDialog(mainWindow, {
       title: 'Save PDF Report / Document',
