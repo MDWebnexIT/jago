@@ -58,21 +58,22 @@ class Jago_Sales_Portal_Plugin {
         wp_enqueue_style('remix-icon', 'https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css');
         wp_enqueue_script('chart-js', 'https://cdn.jsdelivr.net/npm/chart.js', array(), null, true);
         
-        wp_enqueue_style('jago-styles', JAGO_PORTAL_URL . 'css/styles.css', array(), '1.0.0');
-        wp_enqueue_style('jago-mobile-styles', JAGO_PORTAL_URL . 'css/mobile.css', array(), '1.0.0');
+        wp_enqueue_style('jago-styles', JAGO_PORTAL_URL . 'css/styles.css', array(), '1.0.2');
+        wp_enqueue_style('jago-mobile-styles', JAGO_PORTAL_URL . 'css/mobile.css', array(), '1.0.2');
 
-        wp_enqueue_script('jago-storage', JAGO_PORTAL_URL . 'js/storage.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-customers', JAGO_PORTAL_URL . 'js/customers.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-items', JAGO_PORTAL_URL . 'js/items.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-daybook', JAGO_PORTAL_URL . 'js/daybook.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-conveyance', JAGO_PORTAL_URL . 'js/conveyance.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-da-bill', JAGO_PORTAL_URL . 'js/da_bill.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-reports', JAGO_PORTAL_URL . 'js/reports.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-invoices', JAGO_PORTAL_URL . 'js/invoices.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-ledger', JAGO_PORTAL_URL . 'js/ledger.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-master-input', JAGO_PORTAL_URL . 'js/master_input.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-html2pdf', JAGO_PORTAL_URL . 'js/html2pdf.bundle.min.js', array(), '1.0.0', true);
-        wp_enqueue_script('jago-app', JAGO_PORTAL_URL . 'js/app.js', array('jquery'), '1.0.0', true);
+        wp_enqueue_script('jago-storage', JAGO_PORTAL_URL . 'js/storage.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-customers', JAGO_PORTAL_URL . 'js/customers.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-items', JAGO_PORTAL_URL . 'js/items.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-daybook', JAGO_PORTAL_URL . 'js/daybook.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-conveyance', JAGO_PORTAL_URL . 'js/conveyance.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-da-bill', JAGO_PORTAL_URL . 'js/da_bill.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-reports', JAGO_PORTAL_URL . 'js/reports.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-invoices', JAGO_PORTAL_URL . 'js/invoices.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-ledger', JAGO_PORTAL_URL . 'js/ledger.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-master-input', JAGO_PORTAL_URL . 'js/master_input.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-cash-clearance', JAGO_PORTAL_URL . 'js/cash_clearance.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-html2pdf', JAGO_PORTAL_URL . 'js/html2pdf.bundle.min.js', array(), '1.0.2', true);
+        wp_enqueue_script('jago-app', JAGO_PORTAL_URL . 'js/app.js', array('jquery'), '1.0.2', true);
 
         wp_localize_script('jago-storage', 'jagoWpVars', array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
