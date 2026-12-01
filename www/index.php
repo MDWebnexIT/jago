@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -254,7 +254,7 @@
           </div>
           <div class="metric-info">
             <h3>Total Collection</h3>
-            <div class="value" id="metricCollection">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+            <div class="value" id="metricCollection">৳ 0</div>
           </div>
         </div>
 
@@ -264,7 +264,7 @@
           </div>
           <div class="metric-info">
             <h3>Total Delivery</h3>
-            <div class="value" id="metricDelivery">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+            <div class="value" id="metricDelivery">৳ 0</div>
           </div>
         </div>
 
@@ -274,7 +274,7 @@
           </div>
           <div class="metric-info">
             <h3>Cash in Hand</h3>
-            <div class="value" id="metricCash">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+            <div class="value" id="metricCash">৳ 0</div>
           </div>
         </div>
 
@@ -284,7 +284,7 @@
           </div>
           <div class="metric-info">
             <h3>Order in Hand</h3>
-            <div class="value" id="metricOrder">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+            <div class="value" id="metricOrder">৳ 0</div>
           </div>
         </div>
       </div>
@@ -317,7 +317,7 @@
                   <th>Category / Type</th>
                   <th>Customer / Party Name</th>
                   <th>Item Details</th>
-                  <th>Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                  <th>Amount (৳)</th>
                   <th>Remark</th>
                   <th style="text-align: right;">Action</th>
                 </tr>
@@ -380,7 +380,7 @@
                   <datalist id="masterCollInvoiceDatalist"></datalist>
                 </div>
                 <div class="form-group">
-                  <label for="masterCollAmount">Collection Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+                  <label for="masterCollAmount">Collection Amount (৳) *</label>
                   <input type="number" step="0.01" class="form-control" id="masterCollAmount" required placeholder="0.00">
                 </div>
               </div>
@@ -460,7 +460,7 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label for="masterDelivAmount">Total Delivery Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+                  <label for="masterDelivAmount">Total Delivery Amount (৳) *</label>
                   <input type="number" step="0.01" class="form-control" id="masterDelivAmount" required placeholder="0.00">
                 </div>
                 <div class="form-group">
@@ -502,7 +502,7 @@
                   <datalist id="masterCashInvoiceDatalist"></datalist>
                 </div>
                 <div class="form-group">
-                  <label for="masterCashAmount">Cash Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+                  <label for="masterCashAmount">Cash Amount (৳) *</label>
                   <input type="number" step="0.01" class="form-control" id="masterCashAmount" required placeholder="0.00">
                 </div>
               </div>
@@ -574,7 +574,7 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label for="masterOrderAmount">Total Quoted Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+                  <label for="masterOrderAmount">Total Quoted Amount (৳) *</label>
                   <input type="number" step="0.01" class="form-control" id="masterOrderAmount" required placeholder="0.00">
                 </div>
                 <div class="form-group">
@@ -715,7 +715,7 @@
                 <option value="selectedDate">Filter by Selected Date</option>
               </select>
               <div style="font-weight: 700; color: var(--danger); text-align: right;">
-                Total Conveyance: <span id="conveyanceDailyTotal">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</span>
+                Total Conveyance: <span id="conveyanceDailyTotal">৳ 0</span>
                 <div id="conveyanceDailyTotalWords" style="font-size: 0.78rem; color: var(--text-muted); font-style: italic; font-weight: 500; margin-top: 2px;"></div>
               </div>
               <button class="btn btn-primary" onclick="ConveyanceManager.openAddModal()">
@@ -729,10 +729,10 @@
               <thead>
                 <tr>
                   <th>Date</th>
-                  <th>Route (From ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ To)</th>
+                  <th>Route (From → To)</th>
                   <th>Transport Mode</th>
                   <th>Purpose / Customer Visited</th>
-                  <th>Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                  <th>Amount (৳)</th>
                   <th style="text-align: right;">Action</th>
                 </tr>
               </thead>
@@ -778,7 +778,7 @@
               </div>
               <div class="metric-info">
                 <h3>Total Sales This Month</h3>
-                <div class="value" id="monthlyReportTotalSales" style="color: var(--primary);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="monthlyReportTotalSales" style="color: var(--primary);">৳ 0</div>
               </div>
             </div>
 
@@ -788,7 +788,7 @@
               </div>
               <div class="metric-info">
                 <h3>Bank / Paid Collection</h3>
-                <div class="value" id="monthlyReportTotalCollection" style="color: var(--success);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="monthlyReportTotalCollection" style="color: var(--success);">৳ 0</div>
               </div>
             </div>
 
@@ -798,7 +798,7 @@
               </div>
               <div class="metric-info">
                 <h3>Cash in Hand (Custody)</h3>
-                <div class="value" id="monthlyReportCashInHand" style="color: var(--warning);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="monthlyReportCashInHand" style="color: var(--warning);">৳ 0</div>
               </div>
             </div>
 
@@ -808,7 +808,7 @@
               </div>
               <div class="metric-info">
                 <h3>Net Customer Due (Uncollected)</h3>
-                <div class="value" id="monthlyReportTotalDue" style="color: var(--danger);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="monthlyReportTotalDue" style="color: var(--danger);">৳ 0</div>
               </div>
             </div>
           </div>
@@ -825,10 +825,10 @@
                   <th>Customer / Shop Name</th>
                   <th>Dhaka Area / Zone</th>
                   <th>Last Activity Date</th>
-                  <th>Monthly Sales (Deliveries ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>Bank / Office Collection (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>Cash in Hand (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>Net Customer Due Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                  <th>Monthly Sales (Deliveries ৳)</th>
+                  <th>Bank / Office Collection (৳)</th>
+                  <th>Cash in Hand (৳)</th>
+                  <th>Net Customer Due Amount (৳)</th>
                   <th>Status</th>
                   <th style="text-align: right;">Action</th>
                 </tr>
@@ -877,7 +877,7 @@
                     <th>Item Name</th>
                     <th>Category</th>
                     <th>Units Sold</th>
-                    <th>Revenue (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                    <th>Revenue (৳)</th>
                   </tr>
                 </thead>
                 <tbody id="productReportTableBody">
@@ -899,9 +899,9 @@
                   <tr>
                     <th>Shop Name</th>
                     <th>Zone</th>
-                    <th>Delivered (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                    <th>Collected (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                    <th>Outstanding Balance (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                    <th>Delivered (৳)</th>
+                    <th>Collected (৳)</th>
+                    <th>Outstanding Balance (৳)</th>
                   </tr>
                 </thead>
                 <tbody id="customerLedgerTableBody">
@@ -938,11 +938,11 @@
             <div class="form-group" style="flex: 1.5; min-width: 170px;">
               <label for="custReportPresetSelect" style="font-weight: 700; font-size: 0.82rem;">Quick Date Preset</label>
               <select class="form-select" id="custReportPresetSelect" onchange="ReportManager.handleCustReportPresetChange(this.value)">
-                <option value="last3months" selected>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ Last 3 Months (Quarterly)</option>
-                <option value="thisMonth">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ÂÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â This Month</option>
-                <option value="lastMonth">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â  Last Month</option>
-                <option value="allTime">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€šÃ‚Â All Time History</option>
-                <option value="custom">ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â Custom Date Range</option>
+                <option value="last3months" selected>📅 Last 3 Months (Quarterly)</option>
+                <option value="thisMonth">🗓️ This Month</option>
+                <option value="lastMonth">📆 Last Month</option>
+                <option value="allTime">🌐 All Time History</option>
+                <option value="custom">✏️ Custom Date Range</option>
               </select>
             </div>
             <div class="form-group" style="flex: 1; min-width: 140px;">
@@ -960,19 +960,19 @@
             <div class="metric-card">
               <div class="metric-info">
                 <h3>Delivered Sales</h3>
-                <div class="value" id="custReportTotalDelivered" style="color: var(--primary);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="custReportTotalDelivered" style="color: var(--primary);">৳ 0</div>
               </div>
             </div>
             <div class="metric-card">
               <div class="metric-info">
                 <h3>Total Collected</h3>
-                <div class="value" id="custReportTotalCollected" style="color: var(--success);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="custReportTotalCollected" style="color: var(--success);">৳ 0</div>
               </div>
             </div>
             <div class="metric-card">
               <div class="metric-info">
                 <h3>Outstanding Balance</h3>
-                <div class="value" id="custReportBalance" style="color: var(--danger);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="custReportBalance" style="color: var(--danger);">৳ 0</div>
               </div>
             </div>
             <div class="metric-card">
@@ -999,8 +999,8 @@
                   <th>Type</th>
                   <th>Product Name & Specifications</th>
                   <th>Qty</th>
-                  <th>Unit Price (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>Total Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                  <th>Unit Price (৳)</th>
+                  <th>Total Amount (৳)</th>
                   <th>Remark / Payment Channel</th>
                 </tr>
               </thead>
@@ -1108,7 +1108,7 @@
               </div>
               <div class="metric-info">
                 <h3>Total Invoice Sales</h3>
-                <div class="value" id="invoicesTotalSales" style="color: var(--primary);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="invoicesTotalSales" style="color: var(--primary);">৳ 0</div>
               </div>
             </div>
 
@@ -1118,7 +1118,7 @@
               </div>
               <div class="metric-info">
                 <h3>Paid / Collected</h3>
-                <div class="value" id="invoicesTotalCollected" style="color: var(--success);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="invoicesTotalCollected" style="color: var(--success);">৳ 0</div>
               </div>
             </div>
 
@@ -1128,7 +1128,7 @@
               </div>
               <div class="metric-info">
                 <h3>Outstanding Invoice Due</h3>
-                <div class="value" id="invoicesTotalDue" style="color: var(--danger);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="invoicesTotalDue" style="color: var(--danger);">৳ 0</div>
               </div>
             </div>
 
@@ -1189,9 +1189,9 @@
                   <th>Date & Time</th>
                   <th>Customer & Zone</th>
                   <th>Delivered Product Items</th>
-                  <th>Invoice Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>Collected (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>Invoice Due (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                  <th>Invoice Amount (৳)</th>
+                  <th>Collected (৳)</th>
+                  <th>Invoice Due (৳)</th>
                   <th>Status</th>
                   <th style="text-align: right;">Action</th>
                 </tr>
@@ -1229,7 +1229,7 @@
               </div>
               <div class="metric-info">
                 <h3>Total Invoiced Sales</h3>
-                <div class="value" id="payHistTotalSales" style="color: var(--primary);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="payHistTotalSales" style="color: var(--primary);">৳ 0</div>
               </div>
             </div>
 
@@ -1239,7 +1239,7 @@
               </div>
               <div class="metric-info">
                 <h3>Total Money Received</h3>
-                <div class="value" id="payHistTotalCollected" style="color: var(--success);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="payHistTotalCollected" style="color: var(--success);">৳ 0</div>
               </div>
             </div>
 
@@ -1249,7 +1249,7 @@
               </div>
               <div class="metric-info">
                 <h3>Remaining Due Balance</h3>
-                <div class="value" id="payHistTotalDue" style="color: var(--danger);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="payHistTotalDue" style="color: var(--danger);">৳ 0</div>
               </div>
             </div>
           </div>
@@ -1259,28 +1259,28 @@
             <div class="metric-card" style="padding: 0.75rem 1rem;">
               <div class="metric-info">
                 <h3 style="font-size: 0.75rem;"><i class="ri-bank-card-line" style="color: #0284c7;"></i> Bank Transfer</h3>
-                <div class="value" id="payHistBankTotal" style="font-size: 1.05rem; color: #0284c7;">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="payHistBankTotal" style="font-size: 1.05rem; color: #0284c7;">৳ 0</div>
               </div>
             </div>
 
             <div class="metric-card" style="padding: 0.75rem 1rem;">
               <div class="metric-info">
                 <h3 style="font-size: 0.75rem;"><i class="ri-smartphone-line" style="color: #d946ef;"></i> bKash / Nagad</h3>
-                <div class="value" id="payHistBkashTotal" style="font-size: 1.05rem; color: #d946ef;">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="payHistBkashTotal" style="font-size: 1.05rem; color: #d946ef;">৳ 0</div>
               </div>
             </div>
 
             <div class="metric-card" style="padding: 0.75rem 1rem;">
               <div class="metric-info">
                 <h3 style="font-size: 0.75rem;"><i class="ri-money-dollar-circle-line" style="color: #10b981;"></i> Cash Received</h3>
-                <div class="value" id="payHistCashTotal" style="font-size: 1.05rem; color: #10b981;">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="payHistCashTotal" style="font-size: 1.05rem; color: #10b981;">৳ 0</div>
               </div>
             </div>
 
             <div class="metric-card" style="padding: 0.75rem 1rem;">
               <div class="metric-info">
                 <h3 style="font-size: 0.75rem;"><i class="ri-file-shield-2-line" style="color: #f59e0b;"></i> Cheques Received</h3>
-                <div class="value" id="payHistChequeTotal" style="font-size: 1.05rem; color: #f59e0b;">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="payHistChequeTotal" style="font-size: 1.05rem; color: #f59e0b;">৳ 0</div>
               </div>
             </div>
           </div>
@@ -1303,9 +1303,9 @@
               <label for="payHistStatusFilter" style="font-size: 0.8rem; font-weight: 600;">Payment Status</label>
               <select class="form-select" id="payHistStatusFilter" onchange="InvoiceManager.renderPaymentHistoryTable()">
                 <option value="">All Statuses</option>
-                <option value="unpaid">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€šÃ‚Â´ Unpaid / Due Only</option>
-                <option value="partial">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â  Partial Paid Only</option>
-                <option value="paid">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â¢ Fully Paid Only</option>
+                <option value="unpaid">🔴 Unpaid / Due Only</option>
+                <option value="partial">🟠 Partial Paid Only</option>
+                <option value="paid">🟢 Fully Paid Only</option>
               </select>
             </div>
 
@@ -1340,9 +1340,9 @@
                 <tr>
                   <th style="width: 12%;">Invoice # & Date</th>
                   <th style="width: 18%;">Customer & Zone</th>
-                  <th style="width: 11%;">Invoice Total (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th style="width: 11%;">Paid So Far (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th style="width: 11%;">Remaining Due (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                  <th style="width: 11%;">Invoice Total (৳)</th>
+                  <th style="width: 11%;">Paid So Far (৳)</th>
+                  <th style="width: 11%;">Remaining Due (৳)</th>
                   <th style="width: 10%;">Status</th>
                   <th style="width: 27%;">Payment History & Method Breakdown</th>
                   <th style="text-align: right; width: 10%;">Action</th>
@@ -1385,7 +1385,7 @@
               </div>
               <div class="metric-info">
                 <h3>Total Cash in Custody</h3>
-                <div class="value" id="cashClearanceTotalCustody" style="color: var(--warning);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="cashClearanceTotalCustody" style="color: var(--warning);">৳ 0</div>
               </div>
             </div>
 
@@ -1395,7 +1395,7 @@
               </div>
               <div class="metric-info">
                 <h3>Total Cleared / Bank Deposited</h3>
-                <div class="value" id="cashClearanceTotalCleared" style="color: var(--success);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="cashClearanceTotalCleared" style="color: var(--success);">৳ 0</div>
               </div>
             </div>
 
@@ -1451,9 +1451,9 @@
                   <th>Invoice No</th>
                   <th>Customer / Party Name</th>
                   <th>Recipient / Holder</th>
-                  <th>Original Cash (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>Cleared Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>Remaining Cash (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                  <th>Original Cash (৳)</th>
+                  <th>Cleared Amount (৳)</th>
+                  <th>Remaining Cash (৳)</th>
                   <th style="text-align: right;">Clearance Action</th>
                 </tr>
               </thead>
@@ -1490,7 +1490,7 @@
               </div>
               <div class="metric-info">
                 <h3>Total Conveyance Bill</h3>
-                <div class="value" id="convMetricTotal" style="color: var(--danger);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="convMetricTotal" style="color: var(--danger);">৳ 0</div>
                 <div id="convMetricTotalWords" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; font-weight: 500;"></div>
               </div>
             </div>
@@ -1511,7 +1511,7 @@
               </div>
               <div class="metric-info">
                 <h3>Rickshaw Expenses</h3>
-                <div class="value" id="convMetricRickshaw" style="color: var(--accent);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="convMetricRickshaw" style="color: var(--accent);">৳ 0</div>
               </div>
             </div>
 
@@ -1521,7 +1521,7 @@
               </div>
               <div class="metric-info">
                 <h3>CNG & Uber / Pathao</h3>
-                <div class="value" id="convMetricCngUber" style="color: var(--success);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="convMetricCngUber" style="color: var(--success);">৳ 0</div>
               </div>
             </div>
 
@@ -1531,7 +1531,7 @@
               </div>
               <div class="metric-info">
                 <h3>Bus & Motorbike</h3>
-                <div class="value" id="convMetricBusOther" style="color: var(--warning);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</div>
+                <div class="value" id="convMetricBusOther" style="color: var(--warning);">৳ 0</div>
               </div>
             </div>
 
@@ -1541,7 +1541,7 @@
               </div>
               <div class="metric-info">
                 <h3>Office Reimbursed</h3>
-                <div class="value" id="convMetricOfficePaid" style="color: var(--success);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0.00</div>
+                <div class="value" id="convMetricOfficePaid" style="color: var(--success);">৳ 0.00</div>
                 <div id="convMetricLastPaidDate" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; font-weight: 600;">No payment yet</div>
               </div>
             </div>
@@ -1552,7 +1552,7 @@
               </div>
               <div class="metric-info">
                 <h3>Due from Office</h3>
-                <div class="value" id="convMetricDueFromOffice" style="color: var(--danger);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0.00</div>
+                <div class="value" id="convMetricDueFromOffice" style="color: var(--danger);">৳ 0.00</div>
                 <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Pending Reimbursement</div>
               </div>
             </div>
@@ -1646,10 +1646,10 @@
                   <th>Date</th>
                   <th>Total Trips</th>
                   <th>Locations & Routes Covered</th>
-                  <th>Rickshaw (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>CNG / Uber (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>Bus / Other (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th>Daily Total Expense (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                  <th>Rickshaw (৳)</th>
+                  <th>CNG / Uber (৳)</th>
+                  <th>Bus / Other (৳)</th>
+                  <th>Daily Total Expense (৳)</th>
                 </tr>
               </thead>
               <tbody id="conveyanceDailySummaryTableBody">
@@ -1671,10 +1671,10 @@
               <thead>
                 <tr>
                   <th>Date</th>
-                  <th>Route (From ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ To)</th>
+                  <th>Route (From → To)</th>
                   <th>Transport Mode</th>
                   <th>Purpose / Customer Visited</th>
-                  <th>Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                  <th>Amount (৳)</th>
                   <th style="text-align: right;" class="no-print">Action</th>
                 </tr>
               </thead>
@@ -1684,7 +1684,7 @@
               <tfoot>
                 <tr style="background: rgba(255,255,255,0.04); font-weight: 700;">
                   <td colspan="4" style="text-align: right;">Total Conveyance Claim Expense:</td>
-                  <td style="color: var(--danger); font-size: 1.05rem;" id="conveyanceTableFooterTotal">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0</td>
+                  <td style="color: var(--danger); font-size: 1.05rem;" id="conveyanceTableFooterTotal">৳ 0</td>
                   <td class="no-print"></td>
                 </tr>
                 <tr style="background: rgba(56, 189, 248, 0.06); font-weight: 700;">
@@ -1710,7 +1710,7 @@
                 <i class="ri-add-circle-line"></i> + Special Duty Day
               </button>
               <button class="btn btn-secondary btn-sm" onclick="DAManager.openChangeRateModal()" title="Configure Daily Allowance rate">
-                <i class="ri-settings-3-line"></i> Change DA Rate (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³120)
+                <i class="ri-settings-3-line"></i> Change DA Rate (৳120)
               </button>
               <button class="btn btn-secondary btn-sm" onclick="DAManager.openPrintVoucherModal()">
                 <i class="ri-printer-line"></i> Print DA Claim Sheet
@@ -1768,7 +1768,7 @@
               <!-- DA Rate Badge -->
               <div>
                 <span class="badge badge-primary" id="daMetricCurrentRateBadge" style="font-size: 0.85rem; padding: 0.4rem 0.75rem;">
-                  Active Rate: ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³120.00/Day
+                  Active Rate: ৳120.00/Day
                 </span>
               </div>
             </div>
@@ -1797,10 +1797,10 @@
                 </label>
                 <select id="daStatusFilterSelect" class="form-select" style="font-size: 0.82rem; padding: 0.2rem 0.5rem; height: 32px; min-width: 150px;">
                   <option value="all">All Calendar Days</option>
-                  <option value="remaining">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€šÃ‚Â´ Remaining / Receivable Only (Due)</option>
-                  <option value="paid">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â¢ Office Paid Days Only</option>
-                  <option value="working">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢Ãƒâ€šÃ‚Â¼ Working Days Only</option>
-                  <option value="off">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚ÂÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â Weekly Off (Fridays) Only</option>
+                  <option value="remaining">🔴 Remaining / Receivable Only (Due)</option>
+                  <option value="paid">🟢 Office Paid Days Only</option>
+                  <option value="working">💼 Working Days Only</option>
+                  <option value="off">🏖️ Weekly Off (Fridays) Only</option>
                 </select>
                 <input type="text" id="daSearchInput" class="form-control" placeholder="Search date or remark..." style="width: 170px; height: 32px; font-size: 0.82rem; padding: 0.2rem 0.5rem;">
               </div>
@@ -1821,7 +1821,7 @@
               </div>
               <div class="metric-info">
                 <h3>Total DA Bill Claimed</h3>
-                <div class="value" id="daMetricTotalClaim" style="color: var(--primary);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0.00</div>
+                <div class="value" id="daMetricTotalClaim" style="color: var(--primary);">৳ 0.00</div>
                 <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Earned in Selected Period</div>
               </div>
             </div>
@@ -1843,7 +1843,7 @@
               </div>
               <div class="metric-info">
                 <h3>Office Reimbursed</h3>
-                <div class="value" id="daMetricOfficePaid" style="color: var(--success);">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0.00</div>
+                <div class="value" id="daMetricOfficePaid" style="color: var(--success);">৳ 0.00</div>
                 <div id="daMetricLastPaidDate" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; font-weight: 600;">No payment yet</div>
               </div>
             </div>
@@ -1854,7 +1854,7 @@
               </div>
               <div class="metric-info">
                 <h3>Remaining to Receive</h3>
-                <div class="value" id="daMetricDueFromOffice" style="color: var(--danger); font-size: 1.35rem; font-weight: 900;">ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ 0.00</div>
+                <div class="value" id="daMetricDueFromOffice" style="color: var(--danger); font-size: 1.35rem; font-weight: 900;">৳ 0.00</div>
                 <div id="daMetricDueSubtitle" style="font-size: 0.78rem; color: var(--danger); margin-top: 4px; font-weight: 700;">Pending Office Settlement</div>
               </div>
             </div>
@@ -1886,7 +1886,7 @@
               <i class="ri-table-line"></i> Daily Allowance Statement & Attendance Log
             </div>
             <div style="font-size: 0.8rem; color: var(--text-muted);">
-              ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢Ãƒâ€šÃ‚Â¡ <em>Fridays are excluded by default. Use "+ Duty" button to claim special duty for any Friday or holiday.</em>
+              💡 <em>Fridays are excluded by default. Use "+ Duty" button to claim special duty for any Friday or holiday.</em>
             </div>
           </div>
 
@@ -1898,8 +1898,8 @@
                   <th style="width: 14%;">Date</th>
                   <th style="width: 10%;">Day</th>
                   <th style="width: 15%;">Duty Category</th>
-                  <th style="width: 10%; text-align: right;">Rate (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
-                  <th style="width: 11%; text-align: right;">Allowance (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³)</th>
+                  <th style="width: 10%; text-align: right;">Rate (৳)</th>
+                  <th style="width: 11%; text-align: right;">Allowance (৳)</th>
                   <th style="width: 16%; text-align: center;">Office Payment Status</th>
                   <th>Notes / Duty Reason</th>
                   <th style="width: 10%; text-align: right;">Duty Action</th>
@@ -2020,7 +2020,7 @@
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="itemPriceInput">Regular Item Price (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+              <label for="itemPriceInput">Regular Item Price (৳) *</label>
               <input type="number" step="0.01" class="form-control" id="itemPriceInput" placeholder="1650" required>
             </div>
             <div class="form-group">
@@ -2063,7 +2063,7 @@
           </p>
           <div class="form-row">
             <div class="form-group">
-              <label for="updatePriceNewVal">New Catalog Price (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+              <label for="updatePriceNewVal">New Catalog Price (৳) *</label>
               <input type="number" step="0.01" class="form-control" id="updatePriceNewVal" required>
             </div>
             <div class="form-group">
@@ -2162,7 +2162,7 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="dbAmount">Total Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+              <label for="dbAmount">Total Amount (৳) *</label>
               <input type="number" step="0.01" class="form-control" id="dbAmount" required placeholder="0.00">
             </div>
             <div class="form-group">
@@ -2237,7 +2237,7 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="convAmount">Fare Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+              <label for="convAmount">Fare Amount (৳) *</label>
               <input type="number" step="0.01" class="form-control" id="convAmount" required placeholder="e.g. 150">
             </div>
           </div>
@@ -2271,7 +2271,7 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="obAmountInput">Opening Balance Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+              <label for="obAmountInput">Opening Balance Amount (৳) *</label>
               <input type="number" step="0.01" class="form-control" id="obAmountInput" required placeholder="0.00">
             </div>
             <div class="form-group">
@@ -2668,52 +2668,52 @@
           </h4>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.82rem;">
             <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
-              <span>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€¦Ã‚Â  Market Sales Reports</span>
+              <span>📊 Market Sales Reports</span>
               <input type="checkbox" id="pubModule_reportTab" onchange="handleTogglePublicModule('reportTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
 
             <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
-              <span>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‹Å“Ãƒâ€šÃ‚Â¥ Customer Directory</span>
+              <span>👥 Customer Directory</span>
               <input type="checkbox" id="pubModule_customerTab" onchange="handleTogglePublicModule('customerTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
 
             <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
-              <span>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ Central Day Book</span>
+              <span>📖 Central Day Book</span>
               <input type="checkbox" id="pubModule_daybookTab" onchange="handleTogglePublicModule('daybookTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
 
             <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
-              <span>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¡ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Daily Conveyance</span>
+              <span>🚗 Daily Conveyance</span>
               <input type="checkbox" id="pubModule_conveyanceTab" onchange="handleTogglePublicModule('conveyanceTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
 
             <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
-              <span>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¡Ãƒâ€¹Ã…â€œ Conveyance Report</span>
+              <span>🚘 Conveyance Report</span>
               <input type="checkbox" id="pubModule_conveyanceReportTab" onchange="handleTogglePublicModule('conveyanceReportTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
 
             <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
-              <span>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Party Ledger</span>
+              <span>📒 Party Ledger</span>
               <input type="checkbox" id="pubModule_ledgerTab" onchange="handleTogglePublicModule('ledgerTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
 
             <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
-              <span>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â¾ Master Invoices</span>
+              <span>🧾 Master Invoices</span>
               <input type="checkbox" id="pubModule_invoicesTab" onchange="handleTogglePublicModule('invoicesTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
 
             <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
-              <span>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€šÃ‚Â¦ Items & Pricing</span>
+              <span>📦 Items & Pricing</span>
               <input type="checkbox" id="pubModule_itemTab" onchange="handleTogglePublicModule('itemTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
 
             <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
-              <span>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â DA Bill (Daily Allowance)</span>
+              <span>🍽️ DA Bill (Daily Allowance)</span>
               <input type="checkbox" id="pubModule_daBillTab" onchange="handleTogglePublicModule('daBillTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
 
             <label style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
-              <span>ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢Ãƒâ€šÃ‚Â³ Invoice Payment History</span>
+              <span>💳 Invoice Payment History</span>
               <input type="checkbox" id="pubModule_paymentHistoryTab" onchange="handleTogglePublicModule('paymentHistoryTab', this.checked)" style="width: 18px; height: 18px;">
             </label>
           </div>
@@ -2743,11 +2743,11 @@
       <form id="daRateChangeForm" onsubmit="DAManager.handleSaveDARateSubmit(event)">
         <div class="modal-body">
           <div class="form-group">
-            <label>Current Active Rate (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ / Day)</label>
+            <label>Current Active Rate (৳ / Day)</label>
             <input type="text" class="form-control" id="daModalCurrentRate" readonly disabled style="font-weight: 700; color: var(--text-muted); background: rgba(255,255,255,0.05);">
           </div>
           <div class="form-group">
-            <label for="daModalNewRate">New Daily Allowance Rate (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³ / Day) *</label>
+            <label for="daModalNewRate">New Daily Allowance Rate (৳ / Day) *</label>
             <input type="number" step="1" class="form-control" id="daModalNewRate" required placeholder="120" style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">
           </div>
           <div class="form-group">
@@ -2787,7 +2787,7 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="daPayModalAmount">Reimbursement Amount Received (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+            <label for="daPayModalAmount">Reimbursement Amount Received (৳) *</label>
             <input type="number" step="0.01" class="form-control" id="daPayModalAmount" required placeholder="0.00" style="font-weight: 800; font-size: 1.15rem; color: var(--success);">
           </div>
           <div class="form-group">
@@ -2826,7 +2826,7 @@
             <input type="date" class="form-control" id="daSpecialDate" required>
           </div>
           <div class="form-group">
-            <label for="daSpecialRate">Daily Allowance Amount (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+            <label for="daSpecialRate">Daily Allowance Amount (৳) *</label>
             <input type="number" step="1" class="form-control" id="daSpecialRate" required placeholder="120" style="font-weight: 700;">
           </div>
           <div class="form-group">
@@ -2883,7 +2883,7 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="convPayModalAmount">Reimbursement Amount Received (ÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â³) *</label>
+            <label for="convPayModalAmount">Reimbursement Amount Received (৳) *</label>
             <input type="number" step="0.01" class="form-control" id="convPayModalAmount" required placeholder="0.00" style="font-weight: 800; font-size: 1.15rem; color: var(--success);">
           </div>
           <div class="form-group">
