@@ -28,7 +28,18 @@ const MasterInputManager = {
       collForm.addEventListener('submit', (e) => this.onCollectionSubmit(e));
     }
 
-    // Master Delivery Form Submit
+    // Master Delivery Form Submit & Duplicate Invoice Check
+    const delivInvInput = document.getElementById('masterDelivInvoiceNo');
+    const delivVatInput = document.getElementById('masterDelivVatInvoiceNo');
+    if (delivInvInput) {
+      delivInvInput.addEventListener('input', () => this.checkDuplicateDeliveryWarning());
+      delivInvInput.addEventListener('change', () => this.checkDuplicateDeliveryWarning());
+    }
+    if (delivVatInput) {
+      delivVatInput.addEventListener('input', () => this.checkDuplicateDeliveryWarning());
+      delivVatInput.addEventListener('change', () => this.checkDuplicateDeliveryWarning());
+    }
+
     const delivForm = document.getElementById('masterDeliveryForm');
     if (delivForm) {
       delivForm.addEventListener('submit', (e) => this.onDeliverySubmit(e));
@@ -286,6 +297,43 @@ const MasterInputManager = {
     updateDashboardMetrics();
   },
 
+  findDuplicateDeliveryInvoices(invoiceNo, vatInvoiceNo) {
+    const cleanId = (s) => (s || '').toUpperCase().replace(/^(INVOICE|INV|VAT)[-_#\s]*/i, '').replace(/[^A-Z0-9]/g, '').trim();
+    const cleanInv = cleanId(invoiceNo);
+    const cleanVat = cleanId(vatInvoiceNo);
+    if (!cleanInv && !cleanVat) return [];
+
+    const entries = typeof DayBookManager !== 'undefined' ? DayBookManager.getDaybookEntries() : [];
+    return entries.filter(entry => {
+      if (entry.type !== 'delivery') return false;
+      const eInv = cleanId(entry.invoiceNo);
+      const eVat = cleanId(entry.vatInvoiceNo);
+      const matchInv = cleanInv && (eInv === cleanInv || eVat === cleanInv);
+      const matchVat = cleanVat && (eVat === cleanVat || eInv === cleanVat);
+      return matchInv || matchVat;
+    });
+  },
+
+  checkDuplicateDeliveryWarning() {
+    const warningBox = document.getElementById('masterDelivDupWarning');
+    if (!warningBox) return;
+
+    const invoiceNo = document.getElementById('masterDelivInvoiceNo')?.value || '';
+    const vatInvoiceNo = document.getElementById('masterDelivVatInvoiceNo')?.value || '';
+    const matches = this.findDuplicateDeliveryInvoices(invoiceNo, vatInvoiceNo);
+
+    if (matches.length === 0) {
+      warningBox.style.display = 'none';
+      warningBox.innerHTML = '';
+      return;
+    }
+
+    const latest = matches[0];
+    const dispInv = invoiceNo.trim() || vatInvoiceNo.trim();
+    warningBox.style.display = 'block';
+    warningBox.innerHTML = `<i class="ri-error-warning-fill"></i> <strong>Duplicate Notice:</strong> Invoice <strong>#${dispInv}</strong> is already entered in Delivery (${matches.length}x — Latest: <strong>${formatDate(latest.date)}</strong>, <strong>${latest.partyName}</strong>, <strong>${formatBDT(latest.amount)}</strong>). Saving will ask for confirmation.`;
+  },
+
   // Submit 2: Delivery
   onDeliverySubmit(e) {
     e.preventDefault();
@@ -323,6 +371,23 @@ const MasterInputManager = {
       return;
     }
 
+    const dupMatches = this.findDuplicateDeliveryInvoices(invoiceNo, vatInvoiceNo);
+    if (dupMatches.length > 0) {
+      const dispInv = invoiceNo.trim() || vatInvoiceNo.trim();
+      const details = dupMatches.slice(0, 3).map(m => `• ${formatDate(m.date)} | ${m.partyName} | ${formatBDT(m.amount)}`).join('\n');
+      const allowReEntry = confirm(
+        `⚠️ Duplicate Invoice Number Detected!\n\n` +
+        `Invoice #${dispInv} is already entered in Delivery (${dupMatches.length} existing record${dupMatches.length > 1 ? 's' : ''}):\n` +
+        `${details}\n\n` +
+        `Do you want to re-enter this same invoice number again?\n` +
+        `• Click OK (Yes) to save this entry anyway.\n` +
+        `• Click Cancel (No) to stop and change the invoice number.`
+      );
+      if (!allowReEntry) {
+        return;
+      }
+    }
+
     DayBookManager.addEntry({
       date: dateVal,
       type: 'delivery',
@@ -338,6 +403,11 @@ const MasterInputManager = {
     this.showHubAlert('masterHubAlert', `✓ Product Delivery for "${partyName}" logged into Daybook & Party Ledger!`);
     document.getElementById('masterDeliveryForm').reset();
     document.getElementById('masterDelivTime').value = '12:00 PM';
+    const dupWarnBox = document.getElementById('masterDelivDupWarning');
+    if (dupWarnBox) {
+      dupWarnBox.style.display = 'none';
+      dupWarnBox.innerHTML = '';
+    }
     const container = document.getElementById('masterDelivProdRowsContainer');
     if (container) {
       container.innerHTML = '';
