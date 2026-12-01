@@ -128,6 +128,23 @@ function initDatePicker() {
   }
 }
 
+function changeSelectedDate(deltaDays) {
+  const dateInput = document.getElementById('selectedDateInput');
+  const masterHubDate = document.getElementById('masterHubDate');
+  const currentVal = dateInput && dateInput.value ? dateInput.value : new Date().toISOString().split('T')[0];
+  const d = new Date(currentVal + 'T12:00:00');
+  d.setDate(d.getDate() + deltaDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const nextVal = `${y}-${m}-${day}`;
+
+  if (dateInput) dateInput.value = nextVal;
+  if (masterHubDate) masterHubDate.value = nextVal;
+  refreshCurrentTabContent();
+  updateDashboardMetrics();
+}
+
 function syncMasterHubDate(dateVal) {
   const dateInput = document.getElementById('selectedDateInput');
   if (dateInput && dateVal) {

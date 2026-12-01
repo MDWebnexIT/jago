@@ -172,6 +172,28 @@ body {
   cursor: pointer;
 }
 
+.date-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 0;
+  font-size: 1rem;
+  transition: var(--transition);
+}
+
+.date-nav-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
 .btn-icon {
   background: var(--bg-input);
   border: 1px solid var(--border-color);
