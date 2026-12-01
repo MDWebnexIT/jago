@@ -782,7 +782,7 @@ function downloadElementAsPDF(elementOrId, defaultFilename = 'Jago_Document.pdf'
   clone.querySelectorAll('.no-print, button, input:not([type="text"]), select, .btn-icon').forEach(el => el.remove());
 
   const pdfWrapper = document.createElement('div');
-  pdfWrapper.style.cssText = 'background:#ffffff !important; color:#0f172a !important; padding:15px; font-family: system-ui, -apple-system, sans-serif; width:800px; max-width:800px; margin:0 auto; box-sizing:border-box;';
+  pdfWrapper.style.cssText = 'background:#ffffff !important; color:#0f172a !important; padding:15px; font-family: "Outfit", "Inter", "Noto Sans Bengali", "Nirmala UI", system-ui, -apple-system, sans-serif; width:800px; max-width:800px; margin:0 auto; box-sizing:border-box;';
 
   // Style all nested tables & containers inside clone
   clone.querySelectorAll('.table-responsive').forEach(wrap => {

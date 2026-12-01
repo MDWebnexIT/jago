@@ -62,7 +62,7 @@ ipcMain.handle('generate-electron-pdf', async (event, { filename, orientation, h
       <head>
         <meta charset="utf-8">
         <style>
-          body { font-family: system-ui, -apple-system, sans-serif; margin: 15px; color: #0f172a; background: #ffffff; }
+          body { font-family: 'Noto Sans Bengali', 'Nirmala UI', system-ui, -apple-system, sans-serif; margin: 15px; color: #0f172a; background: #ffffff; }
           table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
           th, td { border: 1px solid #cbd5e1; padding: 6px 10px; font-size: 0.85rem; }
           th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; }
