@@ -18,8 +18,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
   <!-- Application Stylesheets -->
-  <link rel="stylesheet" href="css/styles.css?v=20261202_02">
-  <link rel="stylesheet" href="css/mobile.css?v=20261202_02">
+  <link rel="stylesheet" href="css/styles.css?v=20261202_03">
+  <link rel="stylesheet" href="css/mobile.css?v=20261202_03">
 </head>
 <body data-theme="dark">
 
@@ -2910,18 +2910,18 @@
 
   <!-- Scripts -->
   <script src="js/html2pdf.bundle.min.js"></script>
-  <script src="js/storage.js?v=20261202_02"></script>
-  <script src="js/customers.js?v=20261202_02"></script>
-  <script src="js/items.js?v=20261202_02"></script>
-  <script src="js/daybook.js?v=20261202_02"></script>
-  <script src="js/conveyance.js?v=20261202_02"></script>
-  <script src="js/da_bill.js?v=20261202_02"></script>
-  <script src="js/reports.js?v=20261202_02"></script>
-  <script src="js/ledger.js?v=20261202_02"></script>
-  <script src="js/master_input.js?v=20261202_02"></script>
-  <script src="js/invoices.js?v=20261202_02"></script>
-  <script src="js/cash_clearance.js?v=20261202_02"></script>
-  <script src="js/pwa.js?v=20261202_02"></script>
-  <script src="js/app.js?v=20261202_02"></script>
+  <script src="js/storage.js?v=20261202_03"></script>
+  <script src="js/customers.js?v=20261202_03"></script>
+  <script src="js/items.js?v=20261202_03"></script>
+  <script src="js/daybook.js?v=20261202_03"></script>
+  <script src="js/conveyance.js?v=20261202_03"></script>
+  <script src="js/da_bill.js?v=20261202_03"></script>
+  <script src="js/reports.js?v=20261202_03"></script>
+  <script src="js/ledger.js?v=20261202_03"></script>
+  <script src="js/master_input.js?v=20261202_03"></script>
+  <script src="js/invoices.js?v=20261202_03"></script>
+  <script src="js/cash_clearance.js?v=20261202_03"></script>
+  <script src="js/pwa.js?v=20261202_03"></script>
+  <script src="js/app.js?v=20261202_03"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "appName": "Jago Corporation PLC Sales & Marketing Management",
-  "exportDate": "2026-12-01T19:16:44.072Z",
+  "exportDate": "2026-12-01T19:30:07.043Z",
   "users": [
     {
       "userId": "nazmul",
@@ -5770,40 +5770,6 @@
       "qty": 1000,
       "unitPrice": 90,
       "amount": 180000,
-      "paymentMethod": "Cash",
-      "remark": ""
-    },
-    {
-      "id": "db-tg0bw95cx",
-      "userId": "nazmul",
-      "date": "2026-11-19",
-      "type": "orderInHand",
-      "time": "12:00 PM",
-      "partyName": "M/S K.S Electronic and electronics",
-      "invoiceNo": "",
-      "vatInvoiceNo": "",
-      "recipientPerson": "",
-      "items": [
-        {
-          "itemId": "item-3",
-          "itemName": "CTO  10 Inch",
-          "qty": 100,
-          "unitPrice": 90,
-          "subtotal": 9000
-        },
-        {
-          "itemId": "item-4",
-          "itemName": "GAC  10 Inch",
-          "qty": 100,
-          "unitPrice": 90,
-          "subtotal": 9000
-        }
-      ],
-      "itemId": "item-3",
-      "itemName": "CTO  10 Inch",
-      "qty": 100,
-      "unitPrice": 90,
-      "amount": 18000,
       "paymentMethod": "Cash",
       "remark": ""
     },

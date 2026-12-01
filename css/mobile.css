@@ -48,7 +48,7 @@
   bottom: 0;
   width: 290px;
   max-width: 84vw;
-  background: rgba(20, 28, 46, 0.98);
+  background: var(--bg-card);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-right: 1px solid var(--border-color);
