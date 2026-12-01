@@ -28,16 +28,11 @@ const MasterInputManager = {
       collForm.addEventListener('submit', (e) => this.onCollectionSubmit(e));
     }
 
-    // Master Delivery Form Submit & Duplicate Invoice Check
+    // Master Delivery Form Submit & Duplicate Invoice Check (Invoice No only)
     const delivInvInput = document.getElementById('masterDelivInvoiceNo');
-    const delivVatInput = document.getElementById('masterDelivVatInvoiceNo');
     if (delivInvInput) {
       delivInvInput.addEventListener('input', () => this.checkDuplicateDeliveryWarning());
       delivInvInput.addEventListener('change', () => this.checkDuplicateDeliveryWarning());
-    }
-    if (delivVatInput) {
-      delivVatInput.addEventListener('input', () => this.checkDuplicateDeliveryWarning());
-      delivVatInput.addEventListener('change', () => this.checkDuplicateDeliveryWarning());
     }
 
     const delivForm = document.getElementById('masterDeliveryForm');
@@ -127,19 +122,16 @@ const MasterInputManager = {
       const allInvoices = InvoiceManager.getAllInvoices();
       const partyLower = partyName.toLowerCase();
 
-      // Priority 1: Match by customer + invoiceNo or vatInvoiceNo
+      // Priority 1: Match by customer + exact Invoice No first (Invoice No & VAT No are separate)
       if (partyLower) {
-        matchedInv = allInvoices.find(inv => 
-          inv.partyLower === partyLower &&
-          (inv.cleanInvNo === cleanInput || (inv.cleanVatNo && inv.cleanVatNo === cleanInput))
-        );
+        matchedInv = allInvoices.find(inv => inv.partyLower === partyLower && inv.cleanInvNo === cleanInput)
+          || allInvoices.find(inv => inv.partyLower === partyLower && inv.cleanVatNo && inv.cleanVatNo === cleanInput);
       }
 
-      // Priority 2: Match across all invoices by cleanInvNo
+      // Priority 2: Match across all invoices by cleanInvNo first, then cleanVatNo
       if (!matchedInv) {
-        matchedInv = allInvoices.find(inv => 
-          inv.cleanInvNo === cleanInput || (inv.cleanVatNo && inv.cleanVatNo === cleanInput)
-        );
+        matchedInv = allInvoices.find(inv => inv.cleanInvNo === cleanInput)
+          || allInvoices.find(inv => inv.cleanVatNo && inv.cleanVatNo === cleanInput);
       }
     }
 
@@ -297,20 +289,16 @@ const MasterInputManager = {
     updateDashboardMetrics();
   },
 
-  findDuplicateDeliveryInvoices(invoiceNo, vatInvoiceNo) {
-    const cleanId = (s) => (s || '').toUpperCase().replace(/^(INVOICE|INV|VAT)[-_#\s]*/i, '').replace(/[^A-Z0-9]/g, '').trim();
+  findDuplicateDeliveryInvoices(invoiceNo) {
+    const cleanId = (s) => (s || '').toUpperCase().replace(/^(INVOICE|INV)[-_#\s]*/i, '').replace(/[^A-Z0-9]/g, '').trim();
     const cleanInv = cleanId(invoiceNo);
-    const cleanVat = cleanId(vatInvoiceNo);
-    if (!cleanInv && !cleanVat) return [];
+    if (!cleanInv) return [];
 
     const entries = typeof DayBookManager !== 'undefined' ? DayBookManager.getDaybookEntries() : [];
     return entries.filter(entry => {
       if (entry.type !== 'delivery') return false;
       const eInv = cleanId(entry.invoiceNo);
-      const eVat = cleanId(entry.vatInvoiceNo);
-      const matchInv = cleanInv && (eInv === cleanInv || eVat === cleanInv);
-      const matchVat = cleanVat && (eVat === cleanVat || eInv === cleanVat);
-      return matchInv || matchVat;
+      return eInv && eInv === cleanInv;
     });
   },
 
@@ -319,8 +307,7 @@ const MasterInputManager = {
     if (!warningBox) return;
 
     const invoiceNo = document.getElementById('masterDelivInvoiceNo')?.value || '';
-    const vatInvoiceNo = document.getElementById('masterDelivVatInvoiceNo')?.value || '';
-    const matches = this.findDuplicateDeliveryInvoices(invoiceNo, vatInvoiceNo);
+    const matches = this.findDuplicateDeliveryInvoices(invoiceNo);
 
     if (matches.length === 0) {
       warningBox.style.display = 'none';
@@ -329,7 +316,7 @@ const MasterInputManager = {
     }
 
     const latest = matches[0];
-    const dispInv = invoiceNo.trim() || vatInvoiceNo.trim();
+    const dispInv = invoiceNo.trim();
     warningBox.style.display = 'block';
     warningBox.innerHTML = `<i class="ri-error-warning-fill"></i> <strong>Duplicate Notice:</strong> Invoice <strong>#${dispInv}</strong> is already entered in Delivery (${matches.length}x — Latest: <strong>${formatDate(latest.date)}</strong>, <strong>${latest.partyName}</strong>, <strong>${formatBDT(latest.amount)}</strong>). Saving will ask for confirmation.`;
   },
@@ -371,9 +358,9 @@ const MasterInputManager = {
       return;
     }
 
-    const dupMatches = this.findDuplicateDeliveryInvoices(invoiceNo, vatInvoiceNo);
+    const dupMatches = this.findDuplicateDeliveryInvoices(invoiceNo);
     if (dupMatches.length > 0) {
-      const dispInv = invoiceNo.trim() || vatInvoiceNo.trim();
+      const dispInv = invoiceNo.trim();
       const details = dupMatches.slice(0, 3).map(m => `• ${formatDate(m.date)} | ${m.partyName} | ${formatBDT(m.amount)}`).join('\n');
       const allowReEntry = confirm(
         `⚠️ Duplicate Invoice Number Detected!\n\n` +

@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "appName": "Jago Corporation PLC Sales & Marketing Management",
-  "exportDate": "2026-12-01T19:30:07.043Z",
+  "exportDate": "2026-12-01T19:47:05.780Z",
   "users": [
     {
       "userId": "nazmul",
@@ -2662,7 +2662,11 @@
       "unitPrice": 0,
       "amount": 10000,
       "paymentMethod": "Cash",
-      "remark": ""
+      "remark": "",
+      "cleared": true,
+      "clearedAt": "2026-12-01T19:41:11.969Z",
+      "clearedAmount": 10000,
+      "clearedMethod": "Manual Clearance / Bank Deposit"
     },
     {
       "id": "db-1x8dkoqdx",
@@ -5901,6 +5905,59 @@
       "amount": 10000,
       "paymentMethod": "Bank Deposit",
       "remark": "Bank/Deposit: Account dpt. Modhumuti 475"
+    },
+    {
+      "id": "db-xswp2zhbg",
+      "userId": "nazmul",
+      "date": "2026-12-01",
+      "type": "collection",
+      "time": "5:00 PM",
+      "partyName": "Water source and electronic",
+      "invoiceNo": "203",
+      "vatInvoiceNo": "",
+      "recipientPerson": "",
+      "items": [],
+      "itemId": "",
+      "itemName": "",
+      "qty": 1,
+      "unitPrice": 0,
+      "amount": 10000,
+      "paymentMethod": "bKash / Nagad",
+      "remark": "Bank/Deposit: Jahid"
+    },
+    {
+      "id": "db-3k4h72ol0",
+      "userId": "nazmul",
+      "date": "2026-11-19",
+      "type": "delivery",
+      "time": "12:00 PM",
+      "partyName": "M/S K.S Electronic and electronics",
+      "invoiceNo": "214",
+      "vatInvoiceNo": "",
+      "recipientPerson": "",
+      "items": [
+        {
+          "itemId": "item-3",
+          "itemName": "CTO  10 Inch",
+          "qty": 100,
+          "unitPrice": 90,
+          "subtotal": 9000
+        },
+        {
+          "itemId": "item-4",
+          "itemName": "GAC  10 Inch",
+          "qty": 100,
+          "unitPrice": 90,
+          "subtotal": 9000
+        }
+      ],
+      "itemId": "item-3",
+      "itemName": "CTO  10 Inch",
+      "qty": 100,
+      "unitPrice": 90,
+      "amount": 18000,
+      "paymentMethod": "Cash",
+      "remark": ""
     }
   ],
   "conveyance": [

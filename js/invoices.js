@@ -77,18 +77,17 @@ const InvoiceManager = {
 
       let matchedInv = null;
 
-      // 1. Direct match with partyName + (invoiceNo or vatInvoiceNo)
-      if (collInvClean || collVatClean) {
-        matchedInv = invoiceList.find(inv => 
-          inv.partyLower === collPartyLower &&
-          ((collInvClean && (inv.cleanInvNo === collInvClean || inv.cleanVatNo === collInvClean)) ||
-           (collVatClean && (inv.cleanVatNo === collVatClean || inv.cleanInvNo === collVatClean)))
-        );
+      // 1. Direct match with partyName + Invoice No first (Invoice No & VAT No are separate)
+      if (collInvClean) {
+        matchedInv = invoiceList.find(inv => inv.partyLower === collPartyLower && inv.cleanInvNo === collInvClean);
+      }
+      if (!matchedInv && collVatClean) {
+        matchedInv = invoiceList.find(inv => inv.partyLower === collPartyLower && inv.cleanVatNo === collVatClean);
+      }
 
-        // Fallback: match by clean invoiceNo across all parties if unique
-        if (!matchedInv && collInvClean) {
-          matchedInv = invoiceList.find(inv => inv.cleanInvNo === collInvClean);
-        }
+      // Fallback: match by clean invoiceNo across all parties if unique
+      if (!matchedInv && collInvClean) {
+        matchedInv = invoiceList.find(inv => inv.cleanInvNo === collInvClean);
       }
 
       // 2. Explicit remark pattern (e.g. 'Payment for Invoice #135' or 'Invoice #202')
